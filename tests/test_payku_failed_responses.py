@@ -185,6 +185,42 @@ def test_no_records_shape() -> None:
     assert not is_no_records_response([])
 
 
+def test_no_records_in_message_error_shape() -> None:
+    """Forma de `/api/transaction` y `/api/suclient/customers` (sandbox, 2026-11-29): el texto va en `message_error`."""
+    assert is_no_records_response({"status": "failed", "message_error": "there are no records"})
+    assert is_no_records_response(
+        {"status": "failed", "message_error": "there are no records. filter date_init=2026-11-29,date_end=2026-11-29"}
+    )
+    assert is_no_records_response({"status": "Failed", "message_error": "  There Are No Records"})
+    assert not is_no_records_response({"status": "success", "message_error": "there are no records"})
+    assert not is_no_records_response({"status": "failed", "message_error": "invalid token; there are no records"})
+    assert not is_no_records_response({"status": "failed", "message": "there are no records"})
+
+
+@pytest.mark.parametrize(
+    ("path", "call"),
+    [
+        ("/api/transaction", lambda c: c.list_transactions()),
+        ("/api/suclient/customers", lambda c: c.list_clients()),
+    ],
+)
+def test_listing_no_records_in_message_error_is_empty(fake_http, path: str, call) -> None:
+    body = {"status": "failed", "message_error": "there are no records. filter date_init=2026-11-29"}
+    fake_http.routes[("GET", path)] = (200, dict(body))
+    result = run_client(call)
+    assert result == body
+    assert payku_sync._records_from(result) == []
+
+
+def test_message_error_no_records_outside_listings_is_an_error(fake_http) -> None:
+    fake_http.routes[("GET", "/api/sususcription/su123")] = (
+        200,
+        {"status": "failed", "message_error": "there are no records"},
+    )
+    with pytest.raises(PaykuApiError):
+        run_client(lambda c: c.get_subscription("su123"))
+
+
 # ----------------------------------------------------------- write_payku ----
 
 
