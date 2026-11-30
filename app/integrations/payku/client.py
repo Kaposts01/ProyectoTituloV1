@@ -49,8 +49,16 @@ def is_no_records_response(body: Any) -> bool:
     Payku la devuelve al pedir una pagina posterior a la ultima (siempre que el total es multiplo de `per_page`) o
     cuando no hay registros. Se identifica por `status == "failed"` y el texto "no records" en el campo `type`. Solo
     los listados la tratan como coleccion vacia; en cualquier otro endpoint es un error.
+
+    `GET /api/transaction` y `GET /api/suclient/customers` usan otra forma (medido en sandbox el 2026-11-29):
+    `{"status": "failed", "message_error": "there are no records[. filter ...]"}`. Ahi se exige que el mensaje
+    EMPIECE por "there are no records", para no confundir otros errores que solo mencionen "no records".
     """
-    return is_failed_response(body) and "no records" in str(body.get("type") or "").lower()
+    if not is_failed_response(body):
+        return False
+    if "no records" in str(body.get("type") or "").lower():
+        return True
+    return str(body.get("message_error") or "").strip().lower().startswith("there are no records")
 
 
 def _raise_for_failed_body(method: str, response: httpx.Response, body: Any, *, allow_no_records: bool) -> None:
