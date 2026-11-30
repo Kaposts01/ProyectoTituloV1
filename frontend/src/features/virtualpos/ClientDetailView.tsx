@@ -83,7 +83,7 @@ export function ClientDetailView({
         { label: "Último cobro", kind: "date", value: (record) => record.last_paid_date ? String(record.last_paid_date).slice(0, 10) : "" },
         { label: "Monto", kind: "amount", value: (record) => text(record.payload.amount, "0") },
         { label: "F. Inicio", kind: "date", value: (record) => text(record.payload.suscription_date, "") },
-        { label: "Acción", filterable: false, value: () => "", render: (record) => isActiveSubscription(record) && can("virtualpos.subscriptions.cancel") ? (isAdmin ? <button className="cancel-subscription-button" onClick={() => onCancelSubscription(record)}>Cancelar</button> : <DirectCancelNote compact />) : null },
+        { label: "Acción", filterable: false, value: () => "", render: (record) => isActiveSubscription(record) ? (isAdmin ? (can("virtualpos.subscriptions.cancel") ? <button className="cancel-subscription-button" onClick={() => onCancelSubscription(record)}>Cancelar</button> : null) : <DirectCancelNote compact />) : null },
       ]} />
     </section>
     <section className="panel">
