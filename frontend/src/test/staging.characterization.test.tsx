@@ -4,7 +4,7 @@
  */
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { ALL_PERMISSIONS, appReady, contentHtml, listSettled, failWith, mountApp, navDetail, resetApp, type Call, type Handler } from "./appHarness";
+import { ALL_PERMISSIONS, appReady, contentHtml, listSettled, failWith, mountApp, resetApp, type Call, type Handler } from "./appHarness";
 import { page, paykuClient, paykuSubscription, tokuCustomer, tokuSubscription, vpCharge, vpClient, vpPayment, vpPlan, vpSubscription } from "./fixtures";
 
 afterEach(resetApp);
@@ -26,7 +26,7 @@ describe("Lista VirtualPOS: clientes (/virtualpos/clientes)", () => {
     expect([q.get("source"), q.get("resource_type"), q.get("offset"), q.get("limit")]).toEqual(["virtualpos", "client", "0", "100"]);
     expect(q.has("filters")).toBe(false);
     expect(q.has("sort_field")).toBe(false);
-    expect(screen.queryByText("Volver al resumen VirtualPOS")).toBeNull();
+    expect(screen.getByText("Volver al resumen VirtualPOS")).toBeTruthy();
     expect(document.querySelector("main .channel-list-heading .eyebrow")).toHaveTextContent("VirtualPOS");
     expect(screen.getByRole("heading", { name: "Clientes" })).toBeTruthy();
     expect(screen.getByText("Clientes registrados")).toBeTruthy();
@@ -73,12 +73,17 @@ describe("Lista VirtualPOS: clientes (/virtualpos/clientes)", () => {
     expect(window.location.search).toBe("?orden=Nombre&direccion=desc");
   });
 
-  it("muestra todas las cuentas sin los botones de cuenta retirados por el usuario", async () => {
+  it("los botones de cuenta cambian source a virtualpos1/virtualpos2 y lo reflejan en ?cuenta", async () => {
     const app = mountApp("/virtualpos/clientes", [recordsHandler(page(items))]);
     await appReady();
     await screen.findByRole("button", { name: "Ver ficha de cliente 11.111.111-1" });
-    expect(document.querySelectorAll(".vp-platform-btn")).toHaveLength(0);
-    expect(lastRecordsCall(app).query.get("source")).toBe("virtualpos");
+    const filter = screen.getByRole("group", { name: "Cuenta VirtualPOS" });
+    expect(Array.from(filter.querySelectorAll(".vp-platform-btn")).map((b) => b.textContent)).toEqual(["Todas", "VP 1", "VP 2"]);
+    fireEvent.click(within(filter).getByRole("button", { name: "VP 2" }));
+    await waitFor(() => expect(lastRecordsCall(app).query.get("source")).toBe("virtualpos2"));
+    expect(window.location.search).toBe("?cuenta=virtualpos2");
+    fireEvent.click(within(filter).getByRole("button", { name: "Todas" }));
+    await waitFor(() => expect(lastRecordsCall(app).query.get("source")).toBe("virtualpos"));
     expect(window.location.search).toBe("");
   });
 
@@ -112,11 +117,10 @@ describe("Lista VirtualPOS: clientes (/virtualpos/clientes)", () => {
     expect(await screen.findByText("lista rota")).toBeTruthy();
   });
 
-  it("el menú permite abrir el resumen sin un botón de retorno en la cabecera", async () => {
+  it("«Volver al resumen VirtualPOS» abre el dashboard del canal", async () => {
     const app = mountApp("/virtualpos/clientes", [recordsHandler(page(items)), ["GET", "/api/v1/staging/dashboard/virtualpos", channelDashboard("virtualpos")]]);
     await appReady();
-    await screen.findByRole("heading", { level: 1, name: "Clientes" });
-    fireEvent.click(navDetail("VirtualPOS", "Resumen"));
+    fireEvent.click(await screen.findByText("Volver al resumen VirtualPOS"));
     await waitFor(() => expect(window.location.pathname).toBe("/virtualpos/resumen"));
     expect(await screen.findByText("Indicadores y actividad del período seleccionado.")).toBeTruthy();
     expect(app.exact("GET", "/api/v1/staging/dashboard/virtualpos")).toHaveLength(1);

@@ -1582,3 +1582,4 @@
 @media (max-width: 800px) {
   .app-page > .channel-list-page, .app-page > .tch-detail-page, .app-page > .channel-dashboard-page { padding-top: 64px; }
 }
+.channel-list-heading .back-button { margin: 0; }

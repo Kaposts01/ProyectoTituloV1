@@ -24,8 +24,10 @@ export function StagingRecordsList({
   list,
   loading,
   error,
+  vp2Enabled,
   can,
   notices,
+  showChannel,
   openVirtualPosClient,
   openVirtualPosPlan,
   openVirtualPosSubscription,
@@ -49,8 +51,10 @@ export function StagingRecordsList({
   list: StagingRecordsState;
   loading: boolean;
   error: string | null;
+  vp2Enabled: boolean;
   can: (permission: string) => boolean;
   notices: { client: string | null; plan: string | null; subscription: string | null; charge: string | null };
+  showChannel: (source: ProviderSource) => void;
   openVirtualPosClient: (record: StagingRecord) => void | Promise<void>;
   openVirtualPosPlan: (record: Pick<StagingRecord, "external_id">) => void | Promise<void>;
   openVirtualPosSubscription: (record: Pick<StagingRecord, "external_id">) => void | Promise<void>;
@@ -105,6 +109,7 @@ export function StagingRecordsList({
     sortDirection,
     setSortDirection,
     vpPlatform,
+    setVpPlatform,
   } = list;
   const activeFilterCount = Object.values(vpColumnFilters).filter((value) => value.trim()).length;
   const { client: clientSaveNotice, plan: planSaveNotice, subscription: subscriptionSaveNotice, charge: chargeSaveNotice } = notices;
@@ -213,7 +218,25 @@ export function StagingRecordsList({
     <main ref={root} className={`app-shell detail-page provider-page channel-list-page${chargePilot ? " vp-charge-pilot" : clientPilot ? " vp-client-pilot" : ""}`}>
       <header className="channel-list-heading">
         <div><p className="eyebrow">{title(activeSection.source)}</p><h1>{activeSection.label}</h1></div>
+        <button type="button" className="back-button" onClick={() => showChannel(activeSection.source)}>
+          Volver al resumen {title(activeSection.source)}
+        </button>
       </header>
+      {activeSection.source === "virtualpos" ? (
+        <div className="vp-platform-filter" role="group" aria-label="Cuenta VirtualPOS">
+          {(["all", "virtualpos1", "virtualpos2"] as const).filter((p) => p !== "virtualpos2" || vp2Enabled).map((p) => (
+            <button
+              key={p}
+              type="button"
+              className={`vp-platform-btn${vpPlatform === p ? " active" : ""}`}
+              aria-pressed={vpPlatform === p}
+              onClick={() => { setVpPlatform(p); setRecordsOffset(0); }}
+            >
+              {p === "all" ? "Todas" : p === "virtualpos1" ? "VP 1" : "VP 2"}
+            </button>
+          ))}
+        </div>
+      ) : null}
       {filterControls}
       {clientPilot ? <ClientListFilters values={vpColumnFilters} setValues={setVpColumnFilters} onResetOffset={() => setRecordsOffset(0)} open={filtersOpen}
         onToggle={() => setExpandedFilters(filtersOpen ? null : sectionKey)} /> : chargePilot ? <ChargeListFilters values={vpColumnFilters} setValues={setVpColumnFilters} onResetOffset={() => setRecordsOffset(0)} open={filtersOpen}
