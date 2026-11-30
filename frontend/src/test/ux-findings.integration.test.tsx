@@ -23,7 +23,7 @@ describe("Correcciones de los hallazgos UX", () => {
     fireEvent.click(open); expect(screen.getByText("Abriendo ficha de DEMO Socia…")).toHaveAttribute("role", "status");
     expect(open).toBeDisabled(); fireEvent.click(open);
     expect(app.exact("GET", "/api/v1/staging/dashboard/general/clients/11111111-1")).toHaveLength(1);
-    await act(async () => release(detail)); expect(await screen.findByRole("heading", { name: "DEMO Socia", level: 2 })).toHaveFocus();
+    await act(async () => release(detail)); expect(await screen.findByRole("heading", { name: /^DEMO Socia · identidad sin confirmar$/, level: 2 })).toHaveFocus();
     expect(screen.getByRole("button", { name: "Ver suscripción" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "← Volver a socios" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "11.111.111-1" })).toHaveFocus());
@@ -37,14 +37,14 @@ describe("Correcciones de los hallazgos UX", () => {
     await screen.findByText(/Texto: «DEMO»/); await waitFor(() => expect(screen.getByRole("button", { name: "11.111.111-1" })).toBeEnabled());
     fireEvent.click(screen.getByRole("button", { name: "11.111.111-1" }));
     fireEvent.click(await screen.findByRole("button", { name: "Reintentar ficha" }));
-    await screen.findByRole("heading", { name: "DEMO Socia", level: 2 });
+    await screen.findByRole("heading", { name: /^DEMO Socia · identidad sin confirmar$/, level: 2 });
     expect(screen.getByRole("searchbox", { name: "Buscar socios" })).toHaveValue("DEMO");
   });
 
   it("no ofrece enlaces relacionados si falta el permiso específico", async () => {
     mountApp("/central/clientes", [members, ["GET", "/api/v1/staging/dashboard/general/clients/11111111-1", detail]], { permissions: ["dashboard.view"] });
     await appReady(); fireEvent.click(await screen.findByRole("button", { name: "11.111.111-1" }));
-    await screen.findByRole("heading", { name: "DEMO Socia", level: 2 });
+    await screen.findByRole("heading", { name: /^DEMO Socia · identidad sin confirmar$/, level: 2 });
     expect(screen.queryByRole("button", { name: "Ver suscripción" })).toBeNull();
     expect(screen.getByText("Sin acceso a la ficha del canal")).toBeTruthy();
   });
