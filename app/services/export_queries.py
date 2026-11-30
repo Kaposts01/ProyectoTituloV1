@@ -10,6 +10,7 @@ las tablas: se comparan los 10 primeros caracteres ISO y se castea el monto solo
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta, timezone
@@ -169,13 +170,27 @@ def _rut_match(col: Any, needle: str) -> Any:
     return _rut_key_sql(col).like(f"%{key}%") if key else false()
 
 
+_RUT_LIKE = re.compile(r"[0-9][0-9.\s]*(-?[0-9kK])?")
+_RUT_ALL_MIN_DIGITS = 4
+
+
+def _looks_like_rut(needle: str) -> bool:
+    """En `all`, el RUT solo participa si el texto parece un RUT: digitos con puntos y guion opcionales.
+
+    Sin esto, `rut_key` se queda con los digitos de cualquier texto: buscar el ID «abc123» traia los RUT que
+    contienen «123», y buscar «1» casi todo. Para un RUT parcial corto sigue disponible el campo `rut`.
+    """
+    text = needle.strip()
+    return bool(_RUT_LIKE.fullmatch(text)) and len(rut_key(text)) >= _RUT_ALL_MIN_DIGITS
+
+
 def _search(filters: ExportFilters, fields: dict[str, Any], rut_field: str | None = None) -> Any | None:
     """Busqueda del listado: `all` = cualquier campo (o RUT normalizado); un campo concreto si se indica."""
     needle = (filters.query or "").strip()
     if not needle:
         return None
     if filters.filter_field == "all":
-        parts = [_rut_match(fields[rut_field], needle)] if rut_field else []
+        parts = [_rut_match(fields[rut_field], needle)] if rut_field and _looks_like_rut(needle) else []
         parts += [_ilike(col, needle) for name, col in fields.items() if name != rut_field]
         return or_(*parts)
     col = fields[filters.filter_field]

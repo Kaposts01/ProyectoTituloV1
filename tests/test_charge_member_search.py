@@ -72,3 +72,21 @@ def test_search_and_export_counts_use_same_identity_without_exposing_pii(records
 def test_search_does_not_grant_other_channels():
     specs, denied = select_specs("cobros", "toku", {"virtualpos.charges.view"})
     assert specs == [] and denied
+
+
+@pytest.mark.parametrize("entity,channel", [("cobros", "virtualpos1"), ("cobros", "tch"), ("pagos", "toku")])
+def test_all_search_only_uses_rut_when_text_looks_like_a_rut(records, entity, channel):
+    """En `all`, un texto con letras o muy corto no debe traer registros por coincidir con pedazos del RUT."""
+    db, tag, rut = records
+    digits = rut.split("-")[0]
+    specs, _ = select_specs(entity, channel, {"general.charges.view"})
+    for needle in (f"xq{digits[-4:]}", digits[:2]):
+        rows, _ = fetch_page(db, specs, build_filters(entity, query=needle, filter_field="all", status=None,
+                                                      date_from=None, date_to=None), True, 0, 50)
+        ours = [row for row in rows if row["name"] == f"{tag} {channel}"]
+        if needle.lower() not in tag.lower():  # solo el RUT podria traerlo
+            assert ours == [], needle
+    dotted = f"{int(digits):,}".replace(",", ".") + "-k"
+    rows, _ = fetch_page(db, specs, build_filters(entity, query=dotted, filter_field="all", status=None,
+                                                  date_from=None, date_to=None), True, 0, 50)
+    assert len(rows) == 1
