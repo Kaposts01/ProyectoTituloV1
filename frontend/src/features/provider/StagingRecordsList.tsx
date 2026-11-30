@@ -117,13 +117,14 @@ export function StagingRecordsList({
           ? paykuColumns(activeSection.resource)
           : [];
   const chargeOrder = ["Cliente", "RUT cliente", "Fecha de cargo", "Estado", "Monto", "Plataforma", "ID subscripción", "Acciones"];
+  const clientOrder = ["Nombre", "RUT", "Email", "Telefono", "Plataforma", "Estado", "Acciones"];
   const columns = chargePilot ? [
     { key: "Cargo", label: "Cargo", value: (record: StagingRecord) => record.external_id },
     ...baseColumns.filter((column) => column.key !== "Acciones" || can("virtualpos.charges.cancel") || can("virtualpos.charges.retry"))
       .sort((a, b) => chargeOrder.indexOf(a.key) - chargeOrder.indexOf(b.key)),
   ] : clientPilot ? [
     ...baseColumns.filter((column) => column.key !== "Acciones" || can("virtualpos.clients.update"))
-      .sort((a, b) => ["Nombre", "RUT", "Email", "Telefono", "Plataforma", "Estado", "Acciones"].indexOf(a.key) - ["Nombre", "RUT", "Email", "Telefono", "Plataforma", "Estado", "Acciones"].indexOf(b.key)),
+      .sort((a, b) => clientOrder.indexOf(a.key) - clientOrder.indexOf(b.key)),
   ] : baseColumns;
   function toggleColumnSort(column: TableColumn) {
     if (!activeSection || !filterFieldForColumn(activeSection.source, activeSection.resource, column.key)) return;
@@ -262,7 +263,7 @@ export function StagingRecordsList({
         {subscriptionSaveNotice ? <p className="success-message" role="status">{subscriptionSaveNotice}</p> : null}
         {chargeSaveNotice ? <p className="success-message" role="status">{chargeSaveNotice}</p> : null}
         {error ? listPilot ? <div className="error-message" role="alert"><p>{error}</p><button type="button" className="secondary-button" disabled={pending} onClick={list.reload}>Reintentar consulta</button></div> : <p className="error-message">{error}</p> : null}
-        {listPilot && pending ? <p role="status" className="vp-charge-feedback">{records.items.length ? "Actualizando cargos. Los registros visibles corresponden a la consulta anterior." : "Cargando cargos…"}</p> : null}
+        {listPilot && pending ? <p role="status" className="vp-charge-feedback">{records.items.length ? `Actualizando ${clientPilot ? "clientes" : "cargos"}. Los registros visibles corresponden a la consulta anterior.` : `Cargando ${clientPilot ? "clientes" : "cargos"}…`}</p> : null}
         {!pending && !error && records.items.length === 0 ? (
           listPilot ? <div className="vp-charge-empty" role="status"><strong>{activeFilterCount ? (clientPilot ? "No hay clientes que coincidan con estos filtros." : "No hay cargos que coincidan con estos filtros.") : (clientPilot ? "No hay clientes registrados en esta cuenta o canal." : "No hay cargos registrados en esta cuenta o canal.")}</strong>
             <p>{activeFilterCount ? (clientPilot ? "Cambia los criterios o limpia los filtros para consultar todos los clientes disponibles." : "Cambia los criterios o limpia los filtros para consultar todos los cargos disponibles.") : "Pide a un administrador revisar la última sincronización si esperabas encontrar datos."}</p></div> : <p>Sin registros sincronizados para este recurso.</p>
