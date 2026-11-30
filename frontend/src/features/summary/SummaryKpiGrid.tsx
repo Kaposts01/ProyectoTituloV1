@@ -60,7 +60,7 @@ export function SummaryKpiGrid({ summary, onDetail, selectedDetail, detail, revi
         <KpiCard label="Ingreso total" variant="featured" {...common(kpis.totalRevenue, "up", flow)} caption="Cobros pagados del mes" emptyCaption={KPI_EMPTY_CAPTION} sparkline={revenue} action={action("revenue")} />
         <KpiCard label="Socios totales" {...common(kpis.totalMembers)} caption={membersCaption} emptyCaption={KPI_EMPTY_CAPTION} sparkline={members} action={action("members")} />
         <KpiCard label="Cobrabilidad" {...common(kpis.collectability)} caption="Pagados ÷ (pagados + rechazados)" emptyCaption={KPI_EMPTY_CAPTION} action={action("collectability")} />
-        <KpiCard label="No cobrado" {...common(kpis.uncollected, "down", flow)} caption="Importe no cobrado del mes" emptyCaption={KPI_EMPTY_CAPTION} action={action("uncollected")} />
+        <KpiCard label="No cobrado" {...common(kpis.uncollected, "down", flow)} caption="Cobros rechazados del mes" emptyCaption={KPI_EMPTY_CAPTION} action={action("uncollected")} />
       </div>
       {detail}
       {review}
