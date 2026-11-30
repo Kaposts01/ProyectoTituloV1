@@ -188,7 +188,7 @@ describe("Clientes consolidados (/central/clientes)", () => {
     ]);
     await appReady();
     fireEvent.click(await screen.findByRole("button", { name: "11.111.111-1" }));
-    expect(await screen.findByRole("heading", { name: "Persona Sintética 1", level: 2 })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: /^Persona Sintética 1 · identidad sin confirmar$/, level: 2 })).toBeTruthy();
     expect(app.find("GET", "/api/v1/staging/dashboard/general/clients/11111111-1")).toHaveLength(1);
     for (const title of ["Suscripciones", "Cobros", "Pagos"]) expect(screen.getByRole("heading", { name: new RegExp(title) })).toBeTruthy();
     expect(screen.getByText("10.000")).toBeTruthy();

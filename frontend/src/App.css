@@ -1024,6 +1024,7 @@ td.num { text-align: right; }
 .member-detail-heading { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 12px; }
 .member-detail-heading h2 { margin: 0; font-size: 20px; }
 .member-detail-heading p { margin: 6px 0; }
+.member-identity-note { color: var(--text-2); font-size: 13px; font-weight: 500; white-space: nowrap; }
 .member-detail-heading h2:focus { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 .member-related { margin: 18px 0; }
 .member-related h3 { margin: 0 0 8px; font-size: 15px; }

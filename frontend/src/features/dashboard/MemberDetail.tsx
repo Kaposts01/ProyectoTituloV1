@@ -12,7 +12,7 @@ export function MemberDetail({ member, detail, can, onOpenPath, onClose }: {
   useEffect(() => { title.current?.focus(); }, [detail]);
   return <section className="record-detail member-detail" aria-labelledby="member-detail-title">
     <div className="member-detail-heading">
-      <div><h2 id="member-detail-title" tabIndex={-1} ref={title}>{member?.name || "Ficha del socio"}</h2><p>RUT: <Rut value={detail.rut} /></p></div>
+      <div><h2 id="member-detail-title" tabIndex={-1} ref={title}>{member?.name || "Ficha del socio"} <span className="member-identity-note">· identidad sin confirmar</span></h2><p>Agrupado por RUT: <Rut value={detail.rut} /></p></div>
       <button type="button" className="secondary-button" onClick={onClose}>← Volver a socios</button>
     </div>
     {(["subscriptions", "charges", "transactions"] as const).map((section) => {
