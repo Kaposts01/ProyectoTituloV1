@@ -21,7 +21,7 @@ export function dashboardSelection(search: string) {
   return { month: month && parseMonth(month) ? month : undefined, channels: selectedChannels(params.get("canales")) };
 }
 export function dashboardHref(month: string, channels: SummaryChannel[]) {
-  return `/central/resumen?${new URLSearchParams({ mes: month, canales: channels.join(",") })}`;
+  return `/central/resumen?${new URLSearchParams({ "mes": month, "canales": channels.join(",") })}`;
 }
 export function readDashboardContext(search: string) {
   const params = new URLSearchParams(search);
@@ -33,7 +33,7 @@ export function readDashboardContext(search: string) {
 /** Only documented filter values enter initial list state. Search terms are never read from URLs. */
 export function readPortfolioLocation(search: string) {
   const params = new URLSearchParams(search);
-  const canal = params.get("canal") ?? "";
+  const channelParam = params.get("canal") ?? "";
   const validDay = (value: string | null) => {
     if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return "";
     const date = new Date(`${value}T12:00:00Z`);
@@ -43,7 +43,7 @@ export function readPortfolioLocation(search: string) {
   const outcome = params.get("outcome") ?? "";
   const from = validDay(params.get("date_from")), to = validDay(params.get("date_to"));
   return {
-    channel: [...SUMMARY_CHANNELS, "virtualpos1", "virtualpos2"].some((c) => c === canal) ? canal : "",
+    channel: [...SUMMARY_CHANNELS, "virtualpos1", "virtualpos2"].some((c) => c === channelParam) ? channelParam : "",
     tab: params.get("tab") === "payments" ? "payments" as const : "charges" as const,
     outcome: ["paid", "rejected", "pending", "excluded", "other"].includes(outcome) ? outcome : "",
     dateFrom: from && to && from > to ? "" : from, dateTo: from && to && from > to ? "" : to,

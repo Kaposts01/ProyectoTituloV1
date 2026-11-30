@@ -38,7 +38,7 @@ export function useGeneralDashboard(ctx: GeneralDashboardContext) {
   const debouncedGeneralClientQuery = useDebouncedValue(generalClientQuery);
 
   const clients = useUnifiedGet<GeneralClients>("/api/v1/staging/dashboard/general/clients", cleanParams({
-    limit: 50, offset: generalClientOffset, filter_field: generalClientFilter, canal: generalClientChannel,
+    limit: 50, offset: generalClientOffset, filter_field: generalClientFilter, "canal": generalClientChannel,
     status: generalClientStatus, query: debouncedGeneralClientQuery,
   }), Boolean(session) && generalView === "clients", session?.user);
   const generalClients = clients.data;

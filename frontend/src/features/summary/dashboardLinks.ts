@@ -34,7 +34,7 @@ export function metricRecordLinks(summary: UnifiedSummary, metric: PrimaryMetric
       : { virtualpos: "virtualpos.charges.view", toku: "toku.invoices.view", payku: "payku.transactions.view", tch: "tch.transacciones.view" }[channel];
     if (!can(permission) && !can(subscriptions ? "general.subscriptions.view" : "general.charges.view")) return [];
     if (!window) return [];
-    const params = new URLSearchParams({ canal: channel, desde_dashboard: metric, mes: summary.month, canales: summary.channels.join(",") });
+    const params = new URLSearchParams({ "canal": channel, desde_dashboard: metric, "mes": summary.month, "canales": summary.channels.join(",") });
     if (!subscriptions) {
       params.set("tab", channel === "payku" ? "payments" : "charges");
       params.set("date_from", window.from); params.set("date_to", window.to);
