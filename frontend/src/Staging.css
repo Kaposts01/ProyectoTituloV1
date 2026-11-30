@@ -1,7 +1,6 @@
 .etl-panel {
   background: var(--surface-1);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
   border-radius: 10px;
   padding: 18px 22px;
   margin-bottom: 20px;
@@ -1385,7 +1384,7 @@
 .summary-controls .summary-channel-list { gap: 4px 20px; }
 .summary-controls .summary-channel { min-height: 36px; padding: 4px 0; border: 0; border-radius: 0; background: transparent; font-weight: 500; }
 .summary-controls .summary-channel.checked { font-weight: 600; }
-.summary-view .summary-partial { margin: 0; border: 0; border-left: 3px solid var(--color-accent); border-radius: 0; background: transparent; padding: 6px 12px; gap: 12px; }
+.summary-view .summary-partial { margin: 0; border: 0; border-radius: 0; background: var(--bg-muted); padding: 6px 12px; gap: 12px; }
 .summary-partial strong, .summary-partial p > span { display: block; line-height: 1.5; }
 .summary-partial p > span { color: var(--text-2); font-size: 12px; margin-top: 2px; }
 .summary-update-details { min-width: 0; border-bottom: 1px solid var(--border); }
