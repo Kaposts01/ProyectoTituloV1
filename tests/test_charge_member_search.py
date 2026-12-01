@@ -3,12 +3,13 @@
 import uuid
 
 import pytest
+from sqlalchemy import column
 
 from app.db.session import SessionLocal
 from app.models.crm import Charge, Client, Payment, Subscription
 from app.models.payku_channel import PaykuCycle
 from app.models.tch import TchClient, TchSubscription, TchTransaction
-from app.services.export_queries import ExportFilters, fetch_page, select_specs
+from app.services.export_queries import ExportFilters, _search, fetch_page, select_specs
 from app.services.unified_views import build_filters
 
 
@@ -77,15 +78,16 @@ def test_search_does_not_grant_other_channels():
 @pytest.mark.parametrize("entity,channel", [("cobros", "virtualpos1"), ("cobros", "tch"), ("pagos", "toku")])
 def test_all_search_only_uses_rut_when_text_looks_like_a_rut(records, entity, channel):
     """En `all`, un texto con letras o muy corto no debe traer registros por coincidir con pedazos del RUT."""
-    db, tag, rut = records
+    db, _tag, rut = records
     digits = rut.split("-")[0]
     specs, _ = select_specs(entity, channel, {"general.charges.view"})
+    # Deterministic: inspect the SQL instead of the (random) data, so another field can't match by chance.
+    rut_col = column("rut_col")
+    fields = {"id": column("id_col"), "rut": rut_col, "client": column("name_col")}
     for needle in (f"xq{digits[-4:]}", digits[:2]):
-        rows, _ = fetch_page(db, specs, build_filters(entity, query=needle, filter_field="all", status=None,
-                                                      date_from=None, date_to=None), True, 0, 50)
-        ours = [row for row in rows if row["name"] == f"{tag} {channel}"]
-        if needle.lower() not in tag.lower():  # solo el RUT podria traerlo
-            assert ours == [], needle
+        expr = _search(ExportFilters(query=needle, filter_field="all"), fields, "rut")
+        assert "rut_col" not in str(expr), needle
+    assert "rut_col" in str(_search(ExportFilters(query=rut, filter_field="all"), fields, "rut"))
     dotted = f"{int(digits):,}".replace(",", ".") + "-k"
     rows, _ = fetch_page(db, specs, build_filters(entity, query=dotted, filter_field="all", status=None,
                                                   date_from=None, date_to=None), True, 0, 50)
