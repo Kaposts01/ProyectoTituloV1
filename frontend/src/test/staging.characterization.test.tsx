@@ -4,7 +4,7 @@
  */
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { appReady, contentHtml, listSettled, failWith, mountApp, resetApp, type Call, type Handler } from "./appHarness";
+import { ALL_PERMISSIONS, appReady, contentHtml, listSettled, failWith, mountApp, resetApp, type Call, type Handler } from "./appHarness";
 import { page, paykuClient, paykuSubscription, tokuCustomer, tokuSubscription, vpCharge, vpClient, vpPayment, vpPlan, vpSubscription } from "./fixtures";
 
 afterEach(resetApp);
@@ -17,7 +17,7 @@ describe("Lista VirtualPOS: clientes (/virtualpos/clientes)", () => {
   const items = [vpClient(1), vpClient(2, { status: "BLOQUEADO", first_name: "", last_name: "" })];
 
   it("pide la lista (source, resource_type, offset, limit) y muestra columnas, filas, contador y botón de alta", async () => {
-    const app = mountApp("/virtualpos/clientes", [recordsHandler(page(items))]);
+    const app = mountApp("/virtualpos/clientes", [recordsHandler(page(items))], { permissions: [...ALL_PERMISSIONS, "virtualpos.clients.update"] });
     await appReady();
     expect(await screen.findByRole("button", { name: "Ver ficha de cliente 11.111.111-1" })).toBeTruthy();
     const calls = app.exact("GET", "/api/v1/staging/records");
@@ -27,13 +27,13 @@ describe("Lista VirtualPOS: clientes (/virtualpos/clientes)", () => {
     expect(q.has("filters")).toBe(false);
     expect(q.has("sort_field")).toBe(false);
     expect(screen.getByText("Volver al resumen VirtualPOS")).toBeTruthy();
-    expect(screen.getByText("VIRTUALPOS / STAGING")).toBeTruthy();
+    expect(document.querySelector("main .channel-list-heading .eyebrow")).toHaveTextContent("VirtualPOS");
     expect(screen.getByRole("heading", { name: "Clientes" })).toBeTruthy();
-    expect(screen.getByText("Payloads saneados almacenados localmente")).toBeTruthy();
+    expect(screen.getByText("Clientes registrados")).toBeTruthy();
     expect(screen.getByText("2 registros")).toBeTruthy();
-    expect(headers().slice(0, 7)).toEqual(["RUT", "Nombre", "Correo electrónico", "Teléfono", "Plataforma", "Estado", "Acciones"]);
+    expect(headers().slice(0, 7)).toEqual(["Nombre", "RUT", "Correo electrónico", "Teléfono", "Plataforma", "Estado", "Acciones"]);
     expect(screen.getByText("Persona1 Sintética")).toBeTruthy();
-    expect(screen.getAllByText("VP 1").length).toBeGreaterThan(1);
+    expect(screen.getAllByText("VP 1").length).toBeGreaterThan(0);
     expect(screen.getAllByRole("button", { name: "Editar" })).toHaveLength(2);
     expect(screen.getByRole("button", { name: "+ Nuevo cliente" })).toBeTruthy();
     await listSettled();
@@ -46,8 +46,16 @@ describe("Lista VirtualPOS: clientes (/virtualpos/clientes)", () => {
     await screen.findByRole("button", { name: "Ver ficha de cliente 11.111.111-1" });
     const clear = screen.getByRole("button", { name: "Limpiar filtros" }) as HTMLButtonElement;
     expect(clear.disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText("Buscar por Correo electrónico"), { target: { value: "p1@" } });
+    const toggle = screen.getByRole("button", { name: /Más filtros/ });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(toggle);
+    fireEvent.change(screen.getByLabelText("Correo electrónico"), { target: { value: "p1@" } });
     await waitFor(() => expect(lastRecordsCall(app).query.getAll("filters")).toEqual(["email:p1@"]));
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveTextContent("(1)");
+    fireEvent.click(toggle);
+    expect(screen.getByLabelText("Correo electrónico")).toHaveValue("p1@");
     expect((screen.getByRole("button", { name: "Limpiar filtros" }) as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "Limpiar filtros" }));
     await waitFor(() => expect(lastRecordsCall(app).query.has("filters")).toBe(false));
@@ -69,7 +77,7 @@ describe("Lista VirtualPOS: clientes (/virtualpos/clientes)", () => {
     const app = mountApp("/virtualpos/clientes", [recordsHandler(page(items))]);
     await appReady();
     await screen.findByRole("button", { name: "Ver ficha de cliente 11.111.111-1" });
-    const filter = document.querySelector(".vp-platform-filter") as HTMLElement;
+    const filter = screen.getByRole("group", { name: "Cuenta VirtualPOS" });
     expect(Array.from(filter.querySelectorAll(".vp-platform-btn")).map((b) => b.textContent)).toEqual(["Todas", "VP 1", "VP 2"]);
     fireEvent.click(within(filter).getByRole("button", { name: "VP 2" }));
     await waitFor(() => expect(lastRecordsCall(app).query.get("source")).toBe("virtualpos2"));
@@ -95,14 +103,14 @@ describe("Lista VirtualPOS: clientes (/virtualpos/clientes)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Ver más" }));
     await waitFor(() => expect(lastRecordsCall(app).query.get("offset")).toBe("100"));
     expect(await screen.findByRole("button", { name: "Ver ficha de cliente 11.111.113-1" })).toBeTruthy();
-    expect(screen.getAllByRole("row").length).toBe(2 + 3);
+    expect(screen.getAllByRole("row").length).toBe(1 + 3); // Column filters start collapsed.
     expect(screen.queryByText(/Mostrando/)).toBeNull();
   });
 
-  it("sin registros muestra «Sin registros sincronizados para este recurso.»; si falla muestra el error", async () => {
+  it("distingue ausencia de clientes de un error de consulta", async () => {
     mountApp("/virtualpos/clientes", [recordsHandler(page([]))]);
     await appReady();
-    expect(await screen.findByText("Sin registros sincronizados para este recurso.")).toBeTruthy();
+    expect(await screen.findByText("No hay clientes registrados en esta cuenta o canal.")).toBeTruthy();
     resetApp();
     mountApp("/virtualpos/clientes", [["GET", "/api/v1/staging/records", failWith(500, "lista rota")]]);
     await appReady();
@@ -141,6 +149,7 @@ describe("Listas VirtualPOS: planes, suscripciones, cargos y transacciones", () 
     expect(screen.getByText("Cobrable").className).toContain("badge-green");
     expect(screen.getByText("Inactiva").className).toContain("badge-gray");
     expect(screen.getByRole("button", { name: "+ Nueva suscripción" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Filtros por columna/ }));
     fireEvent.change(screen.getByLabelText("Monto mínimo"), { target: { value: "5000" } });
     await listSettled();
     expect(contentHtml()).toMatchSnapshot();
@@ -150,6 +159,7 @@ describe("Listas VirtualPOS: planes, suscripciones, cargos y transacciones", () 
     const app = mountApp("/virtualpos/suscripciones", [recordsHandler(page([vpSubscription(1)]))]);
     await appReady();
     await screen.findByRole("button", { name: "Ver ficha de suscripción 11.111.111-1" });
+    fireEvent.click(screen.getByRole("button", { name: /Filtros por columna/ }));
     fireEvent.change(screen.getByLabelText("Monto mínimo"), { target: { value: "5000" } });
     await waitFor(() => expect(lastRecordsCall(app).query.get("amount_min")).toBe("5000"));
     fireEvent.change(screen.getByLabelText("F. Inicio desde"), { target: { value: "2025-01-01" } });
@@ -161,7 +171,7 @@ describe("Listas VirtualPOS: planes, suscripciones, cargos y transacciones", () 
     mountApp("/virtualpos/cargos", [recordsHandler(page(list))]);
     await appReady();
     expect((await screen.findAllByRole("button", { name: "Ver ficha de suscripción sub-1" }))).toHaveLength(3);
-    expect(headers().slice(0, 8)).toEqual(["ID suscripción", "Cliente", "RUT cliente", "Fecha de cargo", "Estado", "Monto", "Plataforma", "Acciones"]);
+    expect(headers().slice(0, 9)).toEqual(["Cargo", "Cliente", "RUT cliente", "Fecha de cargo", "Estado", "Monto", "Plataforma", "ID suscripción", "Acciones"]);
     expect(screen.getAllByRole("button", { name: "Cancelar" })).toHaveLength(1);
     expect(screen.getAllByRole("button", { name: "Reintentar" })).toHaveLength(1);
     await listSettled();
@@ -171,7 +181,7 @@ describe("Listas VirtualPOS: planes, suscripciones, cargos y transacciones", () 
   it("cargos: sin el permiso de reintento no se ofrece «Reintentar»", async () => {
     mountApp("/virtualpos/cargos", [recordsHandler(page([vpCharge(2, "rechazado")]))], { permissions: ["dashboard.view", "virtualpos.charges.view"] });
     await appReady();
-    await screen.findAllByRole("button", { name: "Ver ficha de suscripción sub-1" });
+    await screen.findByRole("button", { name: "Ver cargo chg-2" });
     expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
   });
 
@@ -188,7 +198,7 @@ describe("Listas Toku y Payku", () => {
     const app = mountApp("/toku/clientes", [recordsHandler(page([tokuCustomer(1)]))]);
     await appReady();
     expect(await screen.findByRole("button", { name: "Ver ficha de cliente 22.222.221-2" })).toBeTruthy();
-    expect(screen.getByText("TOKU / STAGING")).toBeTruthy();
+    expect(document.querySelector("main .channel-list-heading .eyebrow")).toHaveTextContent("Toku");
     expect(screen.getByText("Filtrar registros")).toBeTruthy();
     expect(headers()).toEqual(["RUT", "Nombre", "Correo electrónico", "Teléfono", "Acciones"]);
     expect(lastRecordsCall(app).query.get("source")).toBe("toku");
@@ -244,7 +254,7 @@ describe("Listas Toku y Payku", () => {
     mountApp("/payku/clientes", [recordsHandler(page([paykuClient(1)]))]);
     await appReady();
     expect(await screen.findByRole("button", { name: /Ver ficha de Clientes pcl-1/ })).toBeTruthy();
-    expect(screen.getByText("PAYKU / STAGING")).toBeTruthy();
+    expect(document.querySelector("main .channel-list-heading .eyebrow")).toHaveTextContent("Payku");
     expect(headers()).toEqual(["ID", "RUT", "Nombre", "Correo electrónico", "Teléfono", "Acciones"]);
     resetApp();
     mountApp("/payku/suscripciones", [recordsHandler(page([paykuSubscription(1)]))]);

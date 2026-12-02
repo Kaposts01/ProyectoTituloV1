@@ -5,10 +5,13 @@
  */
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { appReady, failWith, mountApp, resetApp, type Handler } from "./appHarness";
+import { ALL_PERMISSIONS, appReady, failWith, mountApp, resetApp, type Handler } from "./appHarness";
 import { page, paykuClient, paykuSubscription, tokuCustomer, tokuSubscription, vpCharge, vpClient, vpSubscription } from "./fixtures";
 
 afterEach(resetApp);
+
+// Alta y edición de clientes VirtualPOS exigen `virtualpos.clients.update` (UXG-04B1).
+const WRITE_CLIENTS = { permissions: [...ALL_PERMISSIONS, "virtualpos.clients.update"] };
 
 const SERVER_TEXT = "texto de respaldo del servidor";
 const records = (items: unknown[]): Handler => ["GET", "/api/v1/staging/records", page(items, items.length)];
@@ -37,7 +40,7 @@ const expectSpecific = (scope: HTMLElement, status: number) => {
 
 describe("VirtualPOS: errores de escritura con detalle {code, message}", () => {
   it("cliente nuevo: documento duplicado en el proveedor (409) muestra el texto del catálogo", async () => {
-    mountApp("/virtualpos/clientes", [records([vpClient(1)]), ["POST", "/api/v1/writes/virtualpos/clients", coded(409, "virtualpos_client_duplicate_document")]]);
+    mountApp("/virtualpos/clientes", [records([vpClient(1)]), ["POST", "/api/v1/writes/virtualpos/clients", coded(409, "virtualpos_client_duplicate_document")]], WRITE_CLIENTS);
     await appReady();
     await screen.findByRole("button", { name: "Ver ficha de cliente 11.111.111-1" });
     fireEvent.click(screen.getByRole("button", { name: "+ Nuevo cliente" }));
@@ -52,7 +55,7 @@ describe("VirtualPOS: errores de escritura con detalle {code, message}", () => {
   });
 
   it("cliente: editar con las escrituras deshabilitadas (403) muestra el texto del catálogo", async () => {
-    mountApp("/virtualpos/clientes", [records([vpClient(1)]), ["PUT", "/api/v1/writes/virtualpos/clients/cli-1", coded(403, "virtualpos_writes_disabled")]]);
+    mountApp("/virtualpos/clientes", [records([vpClient(1)]), ["PUT", "/api/v1/writes/virtualpos/clients/cli-1", coded(403, "virtualpos_writes_disabled")]], WRITE_CLIENTS);
     await appReady();
     fireEvent.click(await screen.findByRole("button", { name: "Editar" }));
     const f = form("Editar cliente VirtualPOS");

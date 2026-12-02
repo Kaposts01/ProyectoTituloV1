@@ -35,7 +35,9 @@ describe("orden por columna con rótulo traducido", () => {
     const app = mountApp("/virtualpos/clientes", [records]);
     await appReady();
     await screen.findByRole("button", { name: "Ver ficha de cliente 11.111.111-1" });
-    fireEvent.change(screen.getByLabelText("Buscar por Correo electrónico"), { target: { value: "p1@" } });
+    // UXG-04B1: el filtro por columna pasó a ClientListFilters («Más filtros»); sigue enviando el campo `email`, no el rótulo.
+    fireEvent.click(screen.getByRole("button", { name: /Más filtros/ }));
+    fireEvent.change(screen.getByLabelText("Correo electrónico"), { target: { value: "p1@" } });
     await waitFor(() => expect(lastRecordsCall(app).query.getAll("filters")).toContain("email:p1@"));
     await listSettled();
   });
