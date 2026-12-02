@@ -107,7 +107,9 @@ def test_count_reports_background_and_job_runs_downloads_and_audits(caplog) -> N
                        headers=csrf)
     assert resp.status_code == 202, resp.text
     job = resp.json()
-    assert job["status"] == "completed" and job["rows_written"] == 0  # el RUT no es campo de busqueda de cobros
+    # Desde la busqueda por socio y RUT (919fec7) el RUT si encuentra los cobros del cliente; el resto de la prueba
+    # verifica que ese RUT no quede en filtros, auditoria, logs ni CSV.
+    assert job["status"] == "completed" and job["rows_written"] == 2
     job = client.post("/api/v1/export/cobros/jobs", params=PARAMS, headers=csrf).json()
     assert job["status"] == "completed" and job["rows_estimated"] == 2 and job["rows_written"] == 2
     assert job["include_pii"] is True and job["download_url"].endswith("/download")

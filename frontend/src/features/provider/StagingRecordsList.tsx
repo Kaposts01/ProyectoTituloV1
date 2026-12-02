@@ -1,3 +1,8 @@
+import { useEffect, useId, useRef, useState } from "react";
+import { ClientListFilters } from "../virtualpos/ClientListFilters";
+import { ChargeListFilters } from "../virtualpos/ChargeListFilters";
+import { day } from "../general/unifiedDisplay";
+import { ChannelTableScroll } from "../../components/ChannelTableScroll";
 import { useDirectCancel } from "../cancellations/directCancel";
 import { DirectCancelNote } from "../cancellations/DirectCancelNote";
 import { label, labelOr } from "../../i18n/label";
@@ -26,6 +31,9 @@ export function StagingRecordsList({
   openVirtualPosClient,
   openVirtualPosPlan,
   openVirtualPosSubscription,
+  openVirtualPosCharge,
+  vpReturnTarget,
+  onVpReturnRestored,
   openVirtualPosPayment,
   openProviderRecord,
   onNewClient,
@@ -47,9 +55,12 @@ export function StagingRecordsList({
   can: (permission: string) => boolean;
   notices: { client: string | null; plan: string | null; subscription: string | null; charge: string | null };
   showChannel: (source: ProviderSource) => void;
-  openVirtualPosClient: (record: Pick<StagingRecord, "external_id">) => void | Promise<void>;
+  openVirtualPosClient: (record: StagingRecord) => void | Promise<void>;
   openVirtualPosPlan: (record: Pick<StagingRecord, "external_id">) => void | Promise<void>;
   openVirtualPosSubscription: (record: Pick<StagingRecord, "external_id">) => void | Promise<void>;
+  openVirtualPosCharge: (record: StagingRecord) => void | Promise<void>;
+  vpReturnTarget?: { resource: "charge" | "client"; id: string; top: number; left: number } | null;
+  onVpReturnRestored?: () => void;
   openVirtualPosPayment: (record: Pick<StagingRecord, "external_id">) => void | Promise<void>;
   openProviderRecord: (source: ProviderSource, resource: string, record: Pick<StagingRecord, "external_id">) => void | Promise<void>;
   onNewClient: () => void;
@@ -64,6 +75,25 @@ export function StagingRecordsList({
   onDeleteRecord: (record: StagingRecord, source: string, resourceType: string) => void;
 }) {
   const { isAdmin } = useDirectCancel();
+  const filterRowId = useId();
+  const [expandedFilters, setExpandedFilters] = useState<string | null>(null);
+  const sectionKey = `${activeSection.source}:${activeSection.resource}`;
+  const filtersOpen = expandedFilters === sectionKey;
+  const chargePilot = activeSection.source === "virtualpos" && activeSection.resource === "charge";
+  const clientPilot = activeSection.source === "virtualpos" && activeSection.resource === "client";
+  const listPilot = chargePilot || clientPilot;
+  const pending = listPilot ? list.vpListPending : loading;
+  const unavailable = listPilot && (pending || Boolean(error));
+  const root = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!listPilot || !vpReturnTarget || vpReturnTarget.resource !== activeSection.resource || pending || error) return;
+    const button = Array.from(root.current?.querySelectorAll<HTMLButtonElement>("[data-charge-id], [data-client-id]") ?? []).find((el) => (el.dataset.chargeId ?? el.dataset.clientId) === vpReturnTarget.id);
+    if (!button) return;
+    button.focus({ preventScroll: true });
+    const scroll = root.current?.querySelector(".channel-table-scroll");
+    if (scroll) { scroll.scrollTop = vpReturnTarget.top; scroll.scrollLeft = vpReturnTarget.left; }
+    onVpReturnRestored?.();
+  }, [listPilot, activeSection.resource, vpReturnTarget, pending, error, onVpReturnRestored]);
   const {
     records,
     setRecordsOffset,
@@ -81,8 +111,9 @@ export function StagingRecordsList({
     vpPlatform,
     setVpPlatform,
   } = list;
+  const activeFilterCount = Object.values(vpColumnFilters).filter((value) => value.trim()).length;
   const { client: clientSaveNotice, plan: planSaveNotice, subscription: subscriptionSaveNotice, charge: chargeSaveNotice } = notices;
-  const columns: TableColumn[] =
+  const baseColumns: TableColumn[] =
     activeSection?.source === "virtualpos"
       ? virtualPosColumns(activeSection.resource)
       : activeSection?.source === "toku"
@@ -90,6 +121,16 @@ export function StagingRecordsList({
         : activeSection?.source === "payku"
           ? paykuColumns(activeSection.resource)
           : [];
+  const chargeOrder = ["Cliente", "RUT cliente", "Fecha de cargo", "Estado", "Monto", "Plataforma", "ID subscripción", "Acciones"];
+  const clientOrder = ["Nombre", "RUT", "Email", "Telefono", "Plataforma", "Estado", "Acciones"];
+  const columns = chargePilot ? [
+    { key: "Cargo", label: "Cargo", value: (record: StagingRecord) => record.external_id },
+    ...baseColumns.filter((column) => column.key !== "Acciones" || can("virtualpos.charges.cancel") || can("virtualpos.charges.retry"))
+      .sort((a, b) => chargeOrder.indexOf(a.key) - chargeOrder.indexOf(b.key)),
+  ] : clientPilot ? [
+    ...baseColumns.filter((column) => column.key !== "Acciones" || can("virtualpos.clients.update"))
+      .sort((a, b) => clientOrder.indexOf(a.key) - clientOrder.indexOf(b.key)),
+  ] : baseColumns;
   function toggleColumnSort(column: TableColumn) {
     if (!activeSection || !filterFieldForColumn(activeSection.source, activeSection.resource, column.key)) return;
     if (sortColumn === column.key) {
@@ -174,29 +215,37 @@ export function StagingRecordsList({
     </section>
   ) : null;
   return (
-    <main className="app-shell detail-page provider-page">
-      <button
-        className="back-button"
-        onClick={() => showChannel(activeSection.source)}
-      >
-        Volver al resumen {title(activeSection.source)}
-      </button>
-      <p className="eyebrow">
-        {title(activeSection.source).toUpperCase()} / STAGING
-      </p>
-      <h2>{activeSection.label}</h2>
-      {filterControls}
+    <main ref={root} className={`app-shell detail-page provider-page channel-list-page${chargePilot ? " vp-charge-pilot" : clientPilot ? " vp-client-pilot" : ""}`}>
+      <header className="channel-list-heading">
+        <div><p className="eyebrow">{title(activeSection.source)}</p><h1>{activeSection.label}</h1></div>
+        <button type="button" className="back-button" onClick={() => showChannel(activeSection.source)}>
+          Volver al resumen {title(activeSection.source)}
+        </button>
+      </header>
       {activeSection.source === "virtualpos" ? (
-        <div className="vp-platform-filter">
+        <div className="vp-platform-filter" role="group" aria-label="Cuenta VirtualPOS">
           {(["all", "virtualpos1", "virtualpos2"] as const).filter((p) => p !== "virtualpos2" || vp2Enabled).map((p) => (
             <button
               key={p}
+              type="button"
               className={`vp-platform-btn${vpPlatform === p ? " active" : ""}`}
+              aria-pressed={vpPlatform === p}
               onClick={() => { setVpPlatform(p); setRecordsOffset(0); }}
             >
               {p === "all" ? "Todas" : p === "virtualpos1" ? "VP 1" : "VP 2"}
             </button>
           ))}
+        </div>
+      ) : null}
+      {filterControls}
+      {clientPilot ? <ClientListFilters values={vpColumnFilters} setValues={setVpColumnFilters} onResetOffset={() => setRecordsOffset(0)} open={filtersOpen}
+        onToggle={() => setExpandedFilters(filtersOpen ? null : sectionKey)} /> : chargePilot ? <ChargeListFilters values={vpColumnFilters} setValues={setVpColumnFilters} onResetOffset={() => setRecordsOffset(0)} open={filtersOpen}
+        onToggle={() => setExpandedFilters(filtersOpen ? null : sectionKey)} /> : activeSection.source === "virtualpos" ? (
+        <div className="vp-platform-filter">
+          <button type="button" className="channel-filter-toggle" aria-expanded={filtersOpen} aria-controls={filterRowId}
+            onClick={() => setExpandedFilters(filtersOpen ? null : sectionKey)}>
+            Filtros por columna{activeFilterCount ? ` (${activeFilterCount})` : ""} <span aria-hidden="true">{filtersOpen ? "▴" : "▾"}</span>
+          </button>
           <button
             className="clear-filter-button"
             disabled={!Object.values(vpColumnFilters).some((value) => value.trim())}
@@ -209,12 +258,11 @@ export function StagingRecordsList({
       <section className="panel provider-panel">
         <div className="panel-heading">
           <div>
-            <p className="eyebrow">SOURCE RECORDS</p>
-            <h3>Payloads saneados almacenados localmente</h3>
+            <h3>{chargePilot ? "Cargos registrados" : clientPilot ? "Clientes registrados" : "Listado de registros"}</h3>
           </div>
-          <span aria-live="polite">{loading ? "Cargando" : `${records.total} registros`}</span>
+          <span aria-live="polite">{pending ? "Cargando" : listPilot ? error ? "Consulta no disponible" : `${records.total.toLocaleString("es-CL")} ${records.total === 1 ? "registro" : "registros"}` : `${records.total} registros`}</span>
           {exportTarget && (!exportTarget.viewPermission || can(exportTarget.viewPermission)) ? (
-            <ExportButton
+            unavailable ? <button type="button" className="export-trigger" disabled>Exportar</button> : <ExportButton
               entity={exportTarget.entity}
               canal={exportTarget.canal}
               params={exportTarget.params}
@@ -224,7 +272,7 @@ export function StagingRecordsList({
             />
           ) : null}
         </div>
-        {activeSection.source === "virtualpos" && activeSection.resource === "client" ? (
+        {activeSection.source === "virtualpos" && activeSection.resource === "client" && can("virtualpos.clients.update") ? (
           <button className="new-client-button" onClick={onNewClient}>+ Nuevo cliente</button>
         ) : null}
         {activeSection.source === "virtualpos" && activeSection.resource === "plan" ? (
@@ -237,13 +285,15 @@ export function StagingRecordsList({
         {planSaveNotice ? <p className="success-message" role="status">{planSaveNotice}</p> : null}
         {subscriptionSaveNotice ? <p className="success-message" role="status">{subscriptionSaveNotice}</p> : null}
         {chargeSaveNotice ? <p className="success-message" role="status">{chargeSaveNotice}</p> : null}
-        {error ? <p className="error-message">{error}</p> : null}
-        {!loading && !error && records.items.length === 0 ? (
-          <p>Sin registros sincronizados para este recurso.</p>
+        {error ? listPilot ? <div className="error-message" role="alert"><p>{error}</p><button type="button" className="secondary-button" disabled={pending} onClick={list.reload}>Reintentar consulta</button></div> : <p className="error-message">{error}</p> : null}
+        {listPilot && pending ? <p role="status" className="vp-charge-feedback">{records.items.length ? `Actualizando ${clientPilot ? "clientes" : "cargos"}. Los registros visibles corresponden a la consulta anterior.` : `Cargando ${clientPilot ? "clientes" : "cargos"}…`}</p> : null}
+        {!pending && !error && records.items.length === 0 ? (
+          listPilot ? <div className="vp-charge-empty" role="status"><strong>{activeFilterCount ? (clientPilot ? "No hay clientes que coincidan con estos filtros." : "No hay cargos que coincidan con estos filtros.") : (clientPilot ? "No hay clientes registrados en esta cuenta o canal." : "No hay cargos registrados en esta cuenta o canal.")}</strong>
+            <p>{activeFilterCount ? (clientPilot ? "Cambia los criterios o limpia los filtros para consultar todos los clientes disponibles." : "Cambia los criterios o limpia los filtros para consultar todos los cargos disponibles.") : "Pide a un administrador revisar la última sincronización si esperabas encontrar datos."}</p></div> : <p>Sin registros sincronizados para este recurso.</p>
         ) : null}
         {records.items.length > 0 ? (
-          <div className="table-wrap">
-            <table>
+          <ChannelTableScroll label={`${activeSection.label} de ${title(activeSection.source)}`}>
+            <table aria-busy={listPilot ? pending : undefined}>
                 <thead>
                   <tr>
                   {columns.map((column) => {
@@ -270,8 +320,8 @@ export function StagingRecordsList({
                     );
                   })}
                   </tr>
-                  {activeSection.source === "virtualpos" ? (
-                    <tr className="table-column-filters">
+                  {activeSection.source === "virtualpos" && !listPilot ? (
+                    <tr id={filterRowId} className="table-column-filters" hidden={!filtersOpen}>
                       {columns.map((column) => {
                         const field = virtualPosFieldForColumn(activeSection.resource, column.key);
                         if (!field) return <th key={column.key} />;
@@ -295,7 +345,9 @@ export function StagingRecordsList({
                   <tr key={record.id}>
                     {columns.map((column) => (
                       <td key={column.key} className={column.key.startsWith("RUT") ? "mono" : undefined}>
-                        {activeSection.source === "virtualpos" &&
+                        {clientPilot && column.key === "Nombre" ? <button className="record-link vp-client-open" data-client-id={record.id} disabled={unavailable}
+                          aria-label={`Ver cliente ${column.value(record)}`} onClick={() => void openVirtualPosClient(record)}>{column.value(record)}<span>Ver ficha</span></button> : chargePilot && column.key === "Cargo" ? <button className="record-link vp-charge-open" data-charge-id={record.external_id} disabled={unavailable}
+                          aria-label={`Ver cargo ${record.external_id}`} onClick={() => void openVirtualPosCharge(record)}>Ver cargo<span className="mono">{record.external_id}</span></button> : activeSection.source === "virtualpos" &&
                         activeSection.resource === "subscription" &&
                         column.key === "Acciones" ? (
                           isActiveSubscription(record) ? (
@@ -321,9 +373,10 @@ export function StagingRecordsList({
                         ) : activeSection.source === "virtualpos" &&
                           activeSection.resource === "charge" &&
                           column.key === "ID subscripción" ? (
-                          record.subscription_id ? (
+                          record.subscription_id && can("virtualpos.subscriptions.view") ? (
                             <button
                               className="record-link"
+                              disabled={unavailable}
                               aria-label={`Ver ficha de suscripción ${record.subscription_id}`}
                               onClick={() => void openVirtualPosSubscription({ external_id: record.subscription_id! })}
                             >
@@ -346,9 +399,10 @@ export function StagingRecordsList({
                           activeSection.resource === "charge" &&
                           column.key === "Acciones" ? (
                           <div className="table-actions-group">
-                            {isPendingCharge(record) ? (
+                            {isPendingCharge(record) && can("virtualpos.charges.cancel") ? (
                               <button
                                 className="cancel-charge-button"
+                                disabled={unavailable}
                                 onClick={() => onCancelCharge(record)}
                               >
                                 Cancelar
@@ -356,6 +410,7 @@ export function StagingRecordsList({
                             ) : isRejectedCharge(record) && can("virtualpos.charges.retry") ? (
                               <button
                                 className="retry-charge-button"
+                                disabled={unavailable}
                                 onClick={() => onRetryCharge(record)}
                               >
                                 Reintentar
@@ -367,6 +422,7 @@ export function StagingRecordsList({
                           column.key === "Acciones" ? (
                           <button
                             className="edit-button edit-button-table"
+                            disabled={unavailable}
                             onClick={() => onEditClient(record)}
                           >
                             Editar
@@ -376,6 +432,7 @@ export function StagingRecordsList({
                           column.key === "RUT" ? (
                           <button
                             className="record-link"
+                            disabled={unavailable}
                             aria-label={`Ver ficha de cliente ${column.value(record)}`}
                             onClick={() => void openVirtualPosClient(record)}
                           >
@@ -408,6 +465,7 @@ export function StagingRecordsList({
                           column.key === "RUT" ? (
                           <button
                             className="record-link"
+                            disabled={unavailable}
                             aria-label={`Ver ficha de cliente ${column.value(record)}`}
                             onClick={() =>
                               void openProviderRecord("toku", "customer", record)
@@ -465,7 +523,7 @@ export function StagingRecordsList({
                               </button>
                             )}
                           </div>
-                        ) : column.key === "Estado sec." && record.resource_type === "subscription" ? (
+                        ) : chargePilot && column.key === "Fecha de cargo" ? day(String(record.payload.charge_date ?? "")) : column.key === "Estado sec." && record.resource_type === "subscription" ? (
                           <span className={`badge badge-${record.secondary_status === "cobrable" ? "green" : record.secondary_status === "incobrable" ? "orange" : record.secondary_status === "inactiva" ? "gray" : "blue"}`}>{labelOr("secondaryStatus", record.secondary_status, "—")}</span>
                         ) : (
                           column.value(record)
@@ -476,13 +534,13 @@ export function StagingRecordsList({
                 ))}
               </tbody>
             </table>
-          </div>
+          </ChannelTableScroll>
         ) : null}
         {records.items.length < records.total ? (
           <div className="table-load-more">
             <span>Mostrando {records.items.length.toLocaleString("es-CL")} de {records.total.toLocaleString("es-CL")}</span>
-            <button disabled={loading} onClick={() => setRecordsOffset((offset) => offset + RECORDS_PAGE_SIZE)}>
-              {loading ? "Cargando..." : "Ver más"}
+            <button disabled={pending || (listPilot && Boolean(error))} onClick={() => setRecordsOffset((offset) => offset + RECORDS_PAGE_SIZE)}>
+              {pending ? "Cargando..." : "Ver más"}
             </button>
           </div>
         ) : null}

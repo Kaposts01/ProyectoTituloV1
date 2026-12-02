@@ -4,7 +4,7 @@
  * ningún test renderiza.
  *
  * Quedan fuera, a propósito:
- *  - las CLAVES estables de columna (`key: "Telefono"`, `vpColumnFields`, `columnFields`): `?orden=` de la URL
+ *  - las CLAVES estables de columna (`key: "Telefono"`, `vpColumnFields`, `columnFields`, `chargeOrder`, `clientOrder`): `?orden=` de la URL
  *    las guarda y cambiarlas rompería enlaces guardados (paso 2);
  *  - los comentarios y los identificadores/claves de la API (`suscription_url` es un typo del proveedor).
  */
@@ -37,6 +37,7 @@ function visibleText(source: string): string {
     .replace(/^\s*\/\/.*$/gm, "")
     .replace(/\bkey:\s*"[^"]*"/g, "key:")
     .replace(/const (vpColumnFields|columnFields)[^=]*=\s*\{[\s\S]*?\n\};/g, "")
+    .replace(/const (chargeOrder|clientOrder)[^=]*=\s*\[[^\]]*\];/g, "")
     .replace(/column\.key === "[^"]*"/g, "column.key === ")
     .replace(/^import .*$/gm, "");
 }

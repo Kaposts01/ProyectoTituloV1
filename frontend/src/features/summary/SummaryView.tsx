@@ -1,14 +1,17 @@
-import { useState } from "react";
-import { useChannelHealth } from "../../hooks/useChannelHealth";
+import { pageLabels } from "../../pageLabels";
+import { useEffect, useRef, useState } from "react";
+import { useChannelHealthState } from "../../hooks/useChannelHealth";
 import { ChannelFilter, MonthPicker } from "./SummaryControls";
 import { SummaryCharts } from "./SummaryCharts";
 import { SummaryHealth } from "./SummaryHealth";
 import { SummaryKpiGrid, SummaryKpiSkeleton } from "./SummaryKpiGrid";
 import { hasAnyData } from "./summaryAdapter";
-import { serverNow } from "../../serverClock";
-import { chileDayOfMonth, monthLabel, shiftMonth, tchDataDate } from "./summaryFormat";
+import { monthLabel, shiftMonth, tchDataDate } from "./summaryFormat";
 import type { SummaryChannel, UnifiedSummary } from "./summaryTypes";
 import { useSummary } from "./useSummary";
+import { dashboardSelection, type PrimaryMetric } from "./dashboardContext";
+import { SummaryMetricDetail } from "./SummaryMetricDetail";
+import { SummaryActions } from "./SummaryActions";
 
 function formatGeneratedAt(iso: string | null): string | null {
   if (!iso) return null;
@@ -18,46 +21,55 @@ function formatGeneratedAt(iso: string | null): string | null {
 }
 
 /**
- * QA-07 (decisión: opción A). El Resumen sigue abriendo en el mes en curso, pero lo dice: «mes en curso, al día X»,
+ * QA-07 (decisión: opción A). El Resumen sigue abriendo en el mes en curso, pero lo dice sin prometer frescura:
  * datos parciales, y las tarjetas de flujo no muestran variación contra el mes anterior (comparar unos días contra
  * un mes completo dibujaba caídas que no ocurrieron). Un botón lleva al último mes cerrado.
  */
 function PartialMonthNote({ summary, onClosedMonth }: { summary: UnifiedSummary; onClosedMonth: () => void }) {
   if (!summary.isCurrentMonth) return null;
-  const day = chileDayOfMonth(serverNow());
   return (
     <div className="summary-partial" role="note" aria-label="Mes en curso">
       <p>
-        <strong>Mes en curso, al día <span className="mono">{day.toLocaleString("es-CL")}</span>:</strong> datos parciales.
-        Ingresos, altas, bajas y churn no se comparan con el mes anterior hasta que el mes cierre.
+        <strong>Mes en curso · Cierre pendiente</strong>
+        <span>Datos parciales. Ingresos, altas, bajas y churn tendrán comparación mensual cuando termine el mes.</span>
       </p>
       <button type="button" className="secondary-button" onClick={onClosedMonth}>Ver el último mes cerrado</button>
     </div>
   );
 }
 
-function QualityNote({ summary }: { summary: UnifiedSummary }) {
-  const { activationsWithoutDate: upFree, cancellationsWithoutDate: downFree } = summary.dataQuality;
-  if (upFree <= 0 && downFree <= 0) return null;
-  const parts = [
-    upFree > 0 ? `${upFree.toLocaleString("es-CL")} ${upFree === 1 ? "suscripción sin fecha de alta válida" : "suscripciones sin fecha de alta válida"}` : null,
-    downFree > 0 ? `${downFree.toLocaleString("es-CL")} ${downFree === 1 ? "baja sin fecha de baja válida" : "bajas sin fecha de baja válida"}` : null,
-  ].filter(Boolean);
-  return <p className="summary-quality">Datos incompletos: {parts.join(" y ")}. No entran en los indicadores de ningún mes.</p>;
-}
 
 /**
  * Resumen unificado de la jefatura (UX-06): selector de mes, filtro de canales, KPIs del mes con variación contra el
  * mes anterior y gráficos de 12 meses. Consume `GET /api/v1/dashboard/general` solo a través de `summaryApi` /
  * `summaryAdapter`. No existen metas todavía (D2): todos los KPIs muestran el chip «sin meta».
  */
-export function SummaryView() {
-  const [month, setMonth] = useState<string | undefined>(undefined);
-  const [selected, setSelected] = useState<SummaryChannel[] | null>(null);
+const noPermissions = () => false;
+export function SummaryView({ can = noPermissions, onOpenPath }: { can?: (permission: string) => boolean; onOpenPath?: (path: string) => void }) {
+  const [initial] = useState(() => dashboardSelection(window.location.search));
+  const [month, setMonth] = useState<string | undefined>(initial.month);
+  const [selected, setSelected] = useState<SummaryChannel[] | null>(initial.channels ?? null);
+  const [detail, setDetail] = useState<PrimaryMetric | null>(null);
+  const detailTrigger = useRef<HTMLButtonElement | null>(null);
+  const chooseMonth = (value: string | undefined) => { setDetail(null); setMonth(value); };
+  const showDetail = (metric: PrimaryMetric, button: HTMLButtonElement) => {
+    detailTrigger.current = button; setDetail((current) => current === metric ? null : metric);
+  };
+  const closeDetail = () => { setDetail(null); if (detailTrigger.current?.isConnected) detailTrigger.current.focus(); };
+  const selectedKey = selected?.join(",") ?? "";
+  useEffect(() => {
+    if (window.location.pathname !== "/central/resumen") return;
+    const params = new URLSearchParams();
+    if (month) params.set("mes", month);
+    if (selectedKey) params.set("canales", selectedKey);
+    const search = params.toString();
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`);
+  }, [month, selectedKey]);
   const { state, availableChannels, currentMonth, reload } = useSummary(month, selected ?? undefined);
-  const health = useChannelHealth(true);
+  const { health, ready: healthReady } = useChannelHealthState(true);
 
   const toggleChannel = (channel: SummaryChannel) => {
+    setDetail(null);
     const current = selected ?? availableChannels;
     const next = current.includes(channel)
       ? current.filter((item) => item !== channel)
@@ -75,20 +87,17 @@ export function SummaryView() {
     <main className="app-shell summary-view">
       <header className="summary-header">
         <div>
-          <h1 className="summary-title">Resumen</h1>
-          <p className="summary-subtitle">
-            {shown ? `Datos de ${monthLabel(shown.month)}` : month ? `Datos de ${monthLabel(month)}` : "Datos del mes actual"}
-            {generatedAt ? <span className="summary-generated mono"> · Calculado el {generatedAt}</span> : null}
-          </p>
-        </div>
-        <div className="summary-controls">
-          <MonthPicker value={monthValue} picked={month !== undefined} onChange={setMonth} onReset={() => setMonth(undefined)} />
-          <ChannelFilter available={availableChannels} selected={selected} onToggle={toggleChannel} />
+          <h1 className="summary-title">{pageLabels.dashboard}</h1>
+          <p className="summary-subtitle">{shown ? `Resumen de ${monthLabel(shown.month)}` : month ? `Resumen de ${monthLabel(month)}` : "Resumen del mes actual"}</p>
         </div>
       </header>
+      <section className="summary-controls" aria-label="Filtros del Dashboard">
+        <MonthPicker value={monthValue} picked={month !== undefined} onChange={chooseMonth} onReset={() => chooseMonth(undefined)} />
+        <ChannelFilter available={availableChannels} selected={selected} onToggle={toggleChannel} />
+      </section>
 
-      {shown ? <SummaryHealth channels={shown.channels} health={health} /> : null}
-      {shown ? <PartialMonthNote summary={shown} onClosedMonth={() => setMonth(shiftMonth(shown.month, -1))} /> : null}
+      {shown && shown.channels.length > 0 ? <PartialMonthNote summary={shown} onClosedMonth={() => chooseMonth(shiftMonth(shown.month, -1))} /> : null}
+      {shown ? <SummaryHealth channels={shown.channels} health={health} ready={healthReady} generatedAt={generatedAt} /> : null}
 
       {state.status === "loading" ? (
         <>
@@ -106,23 +115,25 @@ export function SummaryView() {
 
       {shown ? (
         <>
-          {empty ? (
-            <div className="summary-empty" role="status" aria-label="Mes sin datos">
-              <p className="summary-empty-title">No hay datos para {monthLabel(shown.month)}.</p>
+          {empty || shown.channels.length === 0 ? (
+            <div className="summary-empty" role="status" aria-label={shown.channels.length === 0 ? "Acceso a canales restringido" : "Mes sin datos"}>
+              <p className="summary-empty-title">{shown.channels.length === 0 ? "No tienes canales habilitados para este Dashboard." : `No hay indicadores disponibles para ${monthLabel(shown.month)}.`}</p>
               <p className="summary-empty-copy">
                 {shown.channels.length === 0
-                  ? "No tienes canales con permiso para ver este resumen."
-                  : "Ningún canal tiene actividad registrada en ese mes."}
+                  ? "Solicita a un administrador revisar tus permisos de consulta."
+                  : "La falta de datos no confirma que no haya actividad. Revisa el mes seleccionado y la actualización de los canales."}
               </p>
-              <div className="summary-empty-actions">
-                <button type="button" className="secondary-button" onClick={() => setMonth(shiftMonth(shown.month, -1))}>Ver el mes anterior</button>
-                {month !== undefined ? <button type="button" className="secondary-button" onClick={() => setMonth(undefined)}>Volver al mes actual</button> : null}
-              </div>
+              {shown.channels.length > 0 ? <div className="summary-empty-actions">
+                <button type="button" className="secondary-button" onClick={() => chooseMonth(shiftMonth(shown.month, -1))}>Ver el mes anterior</button>
+                {month !== undefined ? <button type="button" className="secondary-button" onClick={() => chooseMonth(undefined)}>Volver al mes actual</button> : null}
+              </div> : null}
             </div>
           ) : null}
-          <SummaryKpiGrid summary={shown} />
-          <QualityNote summary={shown} />
-          {empty ? null : <SummaryCharts summary={shown} tchDataDate={tchDataDate(health)} />}
+          {shown.channels.length > 0 ? <SummaryKpiGrid summary={shown} onDetail={showDetail} selectedDetail={detail} detail={detail
+            ? <SummaryMetricDetail summary={shown} metric={detail} can={can} onClose={closeDetail} onOpenPath={onOpenPath} />
+            : <div id="summary-metric-detail" hidden />}
+            review={<SummaryActions summary={shown} health={health} healthReady={healthReady} can={can} onOpenPath={onOpenPath} onDetail={showDetail} />} /> : null}
+          {empty || shown.channels.length === 0 ? null : <SummaryCharts summary={shown} tchDataDate={tchDataDate(health)} />}
         </>
       ) : null}
     </main>

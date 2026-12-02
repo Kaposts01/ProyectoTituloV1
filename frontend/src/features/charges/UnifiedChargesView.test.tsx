@@ -2,7 +2,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import "./UnifiedChargesView";
-import { appReady, mountApp, navTop, resetApp, type Handler } from "../../test/appHarness";
+import { appReady, navTop, mountApp, resetApp, type Handler } from "../../test/appHarness";
 
 afterEach(resetApp);
 
@@ -31,6 +31,21 @@ const handlers: Handler[] = [
 ];
 
 describe("Cobros unificados", () => {
+  it("permite buscar por socio o RUT y muestra la fecha local sin alterar el valor enviado", async () => {
+    const app = mountApp("/central/cobros", handlers);
+    await appReady(); await screen.findByRole("button", { name: "C-1" });
+    expect(screen.getByText("03-10-2026")).toBeTruthy();
+    fireEvent.click(screen.getByText("Más filtros", { exact: true }));
+    fireEvent.change(screen.getByLabelText("Buscar en"), { target: { value: "client" } });
+    fireEvent.change(screen.getByRole("searchbox", { name: "Buscar" }), { target: { value: "DEMO Socia" } });
+    await waitFor(() => expect(app.exact("GET", "/api/v1/general/charges").at(-1)?.query.get("filter_field")).toBe("client"));
+    fireEvent.change(screen.getByLabelText("Buscar en"), { target: { value: "rut" } });
+    fireEvent.change(screen.getByRole("searchbox", { name: "Buscar" }), { target: { value: "11.111.111-1" } });
+    await waitFor(() => expect(app.exact("GET", "/api/v1/general/charges").at(-1)?.query.get("query")).toBe("11.111.111-1"));
+    expect(app.exact("GET", "/api/v1/general/charges").at(-1)?.query.get("filter_field")).toBe("rut");
+    expect(window.location.href + JSON.stringify(localStorage)).not.toContain("11.111.111-1");
+  });
+
   it("lista cobros de varios canales con la tasa de rechazo única y enlaza a la ficha por canal", async () => {
     const app = mountApp("/central/cobros", handlers);
     await appReady();
@@ -54,6 +69,7 @@ describe("Cobros unificados", () => {
     await appReady();
     await screen.findByRole("button", { name: "C-1" });
     fireEvent.change(screen.getByLabelText("Canal"), { target: { value: "tch" } });
+    fireEvent.click(document.querySelector(".portfolio-more-filters summary")!);
     await screen.findByRole("option", { name: "Rechazada (20)" });
     fireEvent.change(screen.getByLabelText("Estado"), { target: { value: "RECHAZADA" } });
     fireEvent.change(screen.getByLabelText("Resultado"), { target: { value: "rejected" } });
@@ -61,6 +77,7 @@ describe("Cobros unificados", () => {
       const last = app.exact("GET", "/api/v1/general/charges").at(-1)!;
       expect(Object.fromEntries(last.query)).toEqual({ canal: "tch", status: "RECHAZADA", outcome: "rejected", offset: "0", limit: "50" });
     });
+    await waitFor(() => expect(screen.getByRole("button", { name: /Exportar/ })).toBeEnabled());
     fireEvent.click(screen.getByRole("button", { name: /Exportar/ }));
     fireEvent.click(screen.getByRole("menuitem", { name: /Todo el listado/ }));
     await screen.findByText("7 filas");
@@ -79,7 +96,7 @@ describe("Cobros unificados", () => {
     fireEvent.change(screen.getByLabelText("Desde"), { target: { value: "2026-10-01" } });
     const chips = screen.getByRole("list", { name: "Filtros activos" });
     expect(within(chips).getByText("Canal: TCH")).toBeTruthy();
-    expect(within(chips).getByText("Desde: 2026-10-01")).toBeTruthy();
+    expect(within(chips).getByText("Desde: 01-10-2026")).toBeTruthy();
     // quitar un filtro
     fireEvent.click(screen.getByRole("button", { name: "Quitar filtro Canal: TCH" }));
     expect((screen.getByLabelText("Canal") as HTMLSelectElement).value).toBe("");
@@ -142,7 +159,7 @@ describe("Cobros unificados", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Pagos" }));
     // mientras llegan los pagos la tabla de pagos está vacía: los cobros anteriores no se pintan
     expect(screen.queryByRole("button", { name: "C-1" })).toBeNull();
-    expect(screen.getByRole("columnheader", { name: "ID de pago" }).closest("table")!.querySelectorAll("tbody tr")).toHaveLength(0);
+    expect(screen.getByRole("columnheader", { name: "ID de pago" }).closest("table")!.querySelectorAll("tbody tr:not([aria-hidden])")).toHaveLength(0);
     release();
     expect(await screen.findAllByRole("button", { name: "P-1" })).toHaveLength(2);
     const rows = screen.getByRole("columnheader", { name: "ID de pago" }).closest("table")!.querySelectorAll("tbody tr");
@@ -158,7 +175,7 @@ describe("Cobros unificados", () => {
     expect(screen.queryByText(/es posterior a «Hasta»/)).toBeNull();
     fireEvent.change(screen.getByLabelText("Desde"), { target: { value: "2026-10-31" } });
     fireEvent.change(screen.getByLabelText("Hasta"), { target: { value: "2026-10-01" } });
-    expect(screen.getByText(/La fecha «Desde» \(2026-10-31\) es posterior a «Hasta» \(2026-10-01\)/)).toBeTruthy();
+    expect(screen.getByText(/La fecha «Desde» \(31-10-2026\) es posterior a «Hasta» \(01-10-2026\)/)).toBeTruthy();
     expect(screen.getByLabelText("Desde")).toHaveAttribute("aria-invalid", "true");
     fireEvent.change(screen.getByLabelText("Hasta"), { target: { value: "2026-11-30" } });
     expect(screen.queryByText(/es posterior a «Hasta»/)).toBeNull();
@@ -179,6 +196,7 @@ describe("Cobros unificados", () => {
     expect(rut.className).toContain("mono");
     const invalid = screen.getByText(/2222F3K92/);
     expect(invalid.closest(".rut-invalid")?.textContent).toContain("no válido");
+    fireEvent.click(document.querySelector(".portfolio-more-filters summary")!);
     expect(await screen.findByRole("option", { name: "Pagado · Toku (2.947)" })).toBeTruthy();
     expect(screen.getByRole("option", { name: "Pagado · VirtualPOS (1.847)" })).toBeTruthy();
     expect(screen.getByRole("option", { name: "Pagado · Payku (32)" })).toBeTruthy();

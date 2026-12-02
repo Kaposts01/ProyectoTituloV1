@@ -23,7 +23,9 @@ const exportHandlers = (entity: string, rows: number, includePii = false, dispos
 const lastExport = (app: { calls: Call[] }, suffix = "") => app.calls.filter((c) => c.path === `/api/v1/export/${suffix}`).at(-1)!;
 
 async function exportAll() {
-  fireEvent.click(await screen.findByRole("button", { name: /Exportar/ }));
+  await waitFor(() => expect(screen.getByRole("button", { name: /Exportar/ })).toBeEnabled());
+  const trigger = screen.getByRole("button", { name: /Exportar/ });
+  fireEvent.click(trigger);
   fireEvent.click(screen.getByRole("menuitem", { name: /Todo el listado/ }));
   return screen.findByRole("button", { name: /Descargar/ });
 }
@@ -35,8 +37,8 @@ describe("Exportar: clientes y suscripciones consolidados", () => {
       ...exportHandlers("clientes", 42, true),
     ]);
     await appReady();
-    fireEvent.change(await screen.findByLabelText("Campo de búsqueda de clientes"), { target: { value: "email" } });
-    fireEvent.change(screen.getByLabelText("Buscar cliente consolidado"), { target: { value: "socio" } });
+    fireEvent.change(await screen.findByLabelText("Buscar en"), { target: { value: "email" } });
+    fireEvent.change(screen.getByLabelText("Buscar socios"), { target: { value: "socio" } });
     const download = await exportAll();
     expect(screen.getByText("42 filas")).toBeTruthy();
     expect(screen.getByText(/incluirá datos personales/)).toBeTruthy();
@@ -84,7 +86,7 @@ describe("Exportar: listas de staging", () => {
       ...exportHandlers("suscripciones", 1),
     ]);
     await appReady();
-    await screen.findByText("TOKU / STAGING");
+    await screen.findByRole("heading", { level: 1, name: "Suscripciones" });
     fireEvent.change(screen.getByLabelText("Campo"), { target: { value: "status" } });
     fireEvent.change(await screen.findByDisplayValue("Todos los estados"), { target: { value: "ACTIVE" } });
     await waitFor(() => expect(app.find("GET", "/api/v1/staging/records").at(-1)?.query.get("query")).toBe("ACTIVE"));
@@ -112,10 +114,9 @@ describe("Exportar: listas de staging", () => {
   });
 
   it("VirtualPOS cargos: plataforma elegida, filtros por columna y avisos de lo que no se puede enviar", async () => {
-    const app = mountApp("/virtualpos/cargos", [recordsHandler(page([vpCharge(1, "PAID")])), ...exportHandlers("cobros", 8)]);
+    const app = mountApp("/virtualpos/cargos?cuenta=virtualpos1", [recordsHandler(page([vpCharge(1, "PAID")])), ...exportHandlers("cobros", 8)]);
     await appReady();
-    await screen.findByRole("button", { name: "VP 1" });
-    fireEvent.click(screen.getByRole("button", { name: "VP 1" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Más filtros" }));
     fireEvent.change(await screen.findByLabelText("Monto mínimo"), { target: { value: "500" } });
     fireEvent.change(await screen.findByLabelText("Fecha de cargo desde"), { target: { value: "2025-01-01" } });
     await waitFor(() => expect(app.find("GET", "/api/v1/staging/records").at(-1)?.query.get("amount_min")).toBe("500"));
@@ -132,7 +133,7 @@ describe("Exportar: listas de staging", () => {
     resetApp();
     mountApp("/virtualpos/planes", [recordsHandler(page([vpPlan(1)]))]);
     await appReady();
-    await screen.findByText("VIRTUALPOS / STAGING");
+    await screen.findByRole("heading", { level: 1, name: "Planes" });
     expect(screen.queryByRole("button", { name: /Exportar/ })).toBeNull();
   });
 

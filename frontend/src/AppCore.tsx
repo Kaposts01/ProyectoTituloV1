@@ -3,6 +3,9 @@ import { getCached } from "./apiCache";
 import { setCsrfToken, getJson, postJson } from "./api";
 import { useChannelHealth } from "./hooks/useChannelHealth";
 import { Sidebar } from "./components/Sidebar";
+import { SubscriptionMemoryProvider } from "./features/general/SubscriptionMemory";
+import { PageBreadcrumbs } from "./components/PageBreadcrumbs";
+import { pageLocation } from "./pageNavigation";
 import { ChangeToasts } from "./components/ChangeToasts";
 import { canOpenBilling, canOpenCharges, canOpenMembers, canOpenRecovery, canOpenSubscriptions, providerGroups, resourcePermission } from "./navigation";
 import type { ProviderSection } from "./routes";
@@ -10,7 +13,7 @@ import "./App.css";
 import "./Staging.css";
 import { legacyRedirectPath, parseRoute, routePath, tchPermissionSegment, type AppRoute, type ProviderSource, type TchRouteView } from "./routes";
 // Feature modules
-import type { ChannelDashboard, AuthSession } from "./features/shared/types";
+import type { ChannelDashboard, AuthSession, StagingRecord } from "./features/shared/types";
 import { stagingFilters } from "./features/virtualpos/constants";
 import { LoginScreen } from "./features/auth/LoginScreen";
 import { ProfilePanel } from "./features/auth/ProfilePanel";
@@ -90,10 +93,18 @@ function AppCore() {
   } = useChannelDashboard(session, setError);
   const stagingList = useStagingRecords({ session, activeSection, setError, setLoading });
   const {
-    records, setRecords, recordsOffset, setRecordsOffset, filterField, setFilterField, filterQuery, setFilterQuery, setVpColumnFilters, sortColumn, setSortColumn, sortDirection, setSortDirection, vpPlatform, setVpPlatform,
+    records, setRecords, recordsOffset, setRecordsOffset, filterField, setFilterField, filterQuery, setFilterQuery, vpColumnFilters, setVpColumnFilters, sortColumn, setSortColumn, sortDirection, setSortDirection, vpPlatform, setVpPlatform,
   } = stagingList;
+  const chargeOwner = JSON.stringify([session?.user.id, session?.user.permissions]);
+  const vpListMemory = useRef<{
+    owner: string; resource: "charge" | "client"; awaitingReturn: boolean; filters: typeof vpColumnFilters; records: typeof records;
+    offset: number; sort: typeof sortColumn; direction: typeof sortDirection; platform: typeof vpPlatform;
+    target: { id: string; top: number; left: number };
+  } | null>(null);
+  const [vpReturnTarget, setVpReturnTarget] = useState<{ resource: "charge" | "client"; id: string; top: number; left: number } | null>(null);
+  useEffect(() => () => { vpListMemory.current = null; }, [chargeOwner]);
   const {
-    clientDetail, setClientDetail, planDetail, subscriptionDetail, setSubscriptionDetail, chargeDetail, setChargeDetail, paymentDetail, providerRecordDetail, detailLoading, clearDetails, openVirtualPosClient, openVirtualPosPlan, openVirtualPosSubscription, openVirtualPosCharge, openVirtualPosPayment, openProviderRecord, openRecord,
+    clientDetail, setClientDetail, planDetail, subscriptionDetail, setSubscriptionDetail, chargeDetail, setChargeDetail, chargeDetailError, clientDetailError, paymentDetail, providerRecordDetail, detailLoading, clearDetails, openVirtualPosClient, openVirtualPosPlan, openVirtualPosSubscription, openVirtualPosCharge, openVirtualPosPayment, openProviderRecord, openRecord,
   } = useRecordDetails({ navigate, setError });
   const vpWrites = useVirtualPosWrites({
     records, setRecords,
@@ -135,7 +146,7 @@ function AppCore() {
   const etl = useEtl(isChannelEnabled);
   const general = useGeneralDashboard({ session, setError });
   const {
-    generalView, setGeneralView, setGeneralClientQuery, generalClientFilter, setGeneralClientFilter, generalClientOffset, setGeneralClientOffset, setGeneralClientDetail, setGeneralSubscriptionQuery, generalSubscriptionFilter, setGeneralSubscriptionFilter, generalSubscriptionOffset, setGeneralSubscriptionOffset,
+    generalView, setGeneralView, setGeneralClientQuery, generalClientFilter, setGeneralClientFilter, generalClientOffset, setGeneralClientOffset, setGeneralClientDetail, setGeneralSubscriptionQuery, generalSubscriptionFilter, setGeneralSubscriptionFilter, setGeneralSubscriptionOffset,
   } = general;
 
   const can = (permission: string) => (session?.user?.permissions ?? []).includes(permission);
@@ -262,6 +273,14 @@ function AppCore() {
     setRouteLocation(path);
   }
 
+  function openBreadcrumb(path: string) {
+    const route = parseRoute(path);
+    if (!route || !canAccessRoute(route)) return;
+    // TCH client/transaction details share their list URL: reopening that URL must also reset the internal view.
+    if (route.kind === "tch") showTch(route.view);
+    else openPath(path);
+  }
+
   function showAutoReport(updateUrl = true) {
     showDashboard(false);
     setGeneralView("report");
@@ -330,7 +349,8 @@ function AppCore() {
     setError(null);
     setFilterField(stagingFilters[section.source]?.[section.resource]?.[0]?.value ?? "");
     setFilterQuery("");
-    setVpColumnFilters({});
+    // Preserve an already empty filter object so its debounce does not reload the initial list.
+    setVpColumnFilters((current) => Object.keys(current).length === 0 ? current : {});
     setRecordsOffset(0);
     setSortColumn(null);
     setSortDirection("asc");
@@ -353,6 +373,15 @@ function AppCore() {
       .find((entry) => entry.source === source && entry.resource === resource);
     if (section) showSection(section);
     else showDashboard();
+  }
+
+  function openVpFromList(record: StagingRecord, resource: "charge" | "client") {
+    const scroll = document.querySelector(".vp-" + resource + "-pilot .channel-table-scroll");
+    vpListMemory.current = { owner: chargeOwner, resource, awaitingReturn: true, filters: { ...vpColumnFilters }, records,
+      offset: recordsOffset, sort: sortColumn, direction: sortDirection, platform: vpPlatform,
+      target: { id: resource === "client" ? record.id : record.external_id, top: scroll?.scrollTop ?? 0, left: scroll?.scrollLeft ?? 0 } };
+    if (resource === "charge") void openVirtualPosCharge(record);
+    else void openVirtualPosClient(record);
   }
 
   function showRecovery(updateUrl = true) {
@@ -460,20 +489,30 @@ function AppCore() {
         .find((entry) => entry.source === route.source && entry.resource === route.resource);
       if (section) {
         showSection(section, false);
-        const filter = location.searchParams.get("filtro");
-        const status = location.searchParams.get("estado");
-        if ((filter === "status" || filter === "secondary_status") && status) {
-          setFilterField(filter);
-          setFilterQuery(status);
-        }
-        const sort = location.searchParams.get("orden");
-        const direction = location.searchParams.get("direccion");
-        setSortColumn(sort || null);
-        setSortDirection(direction === "desc" ? "desc" : "asc");
-        setRecordsOffset(listOffset(location.searchParams));
-        if (route.source === "virtualpos") {
-          const platform = location.searchParams.get("cuenta");
-          setVpPlatform(platform === "virtualpos1" || platform === "virtualpos2" ? platform : "all");
+        const memory = vpListMemory.current;
+        if (route.kind === "resource" && route.source === "virtualpos" && route.resource === memory?.resource && memory?.awaitingReturn && memory.owner === chargeOwner) {
+          memory.awaitingReturn = false;
+          setVpColumnFilters(memory.filters); setRecords(memory.records); setRecordsOffset(memory.offset);
+          setSortColumn(memory.sort); setSortDirection(memory.direction); setVpPlatform(memory.platform);
+          // A previous response may have the same filters. Wait for this return's refresh before restoring focus.
+          stagingList.reload();
+          setVpReturnTarget({ ...memory.target, resource: memory.resource });
+        } else {
+          const filter = location.searchParams.get("filtro");
+          const status = location.searchParams.get("estado");
+          if ((filter === "status" || filter === "secondary_status") && status) {
+            setFilterField(filter);
+            setFilterQuery(status);
+          }
+          const sort = location.searchParams.get("orden");
+          const direction = location.searchParams.get("direccion");
+          setSortColumn(sort || null);
+          setSortDirection(direction === "desc" ? "desc" : "asc");
+          setRecordsOffset(listOffset(location.searchParams));
+          if (route.source === "virtualpos") {
+            const platform = location.searchParams.get("cuenta");
+            setVpPlatform(platform === "virtualpos1" || platform === "virtualpos2" ? platform : "all");
+          }
         }
         if (route.kind === "record") void openRecord(route.source, route.resource, route.externalId, false);
       } else navigate(fallbackRoute(), true);
@@ -510,14 +549,6 @@ function AppCore() {
     replaceListSearch(params);
   }, [session, generalView, generalClientFilter, generalClientOffset]);
 
-  useEffect(() => {
-    const route = parseRoute(window.location.pathname);
-    if (!session || route?.kind !== "central" || route.view !== "subscriptions") return;
-    const params = new URLSearchParams();
-    if (generalSubscriptionFilter !== "all") params.set("campo", generalSubscriptionFilter);
-    if (generalSubscriptionOffset > 0) params.set("offset", String(generalSubscriptionOffset));
-    replaceListSearch(params);
-  }, [session, generalView, generalSubscriptionFilter, generalSubscriptionOffset]);
 
   useEffect(() => {
     const route = parseRoute(window.location.pathname);
@@ -538,6 +569,8 @@ function AppCore() {
 
 
   async function logout() {
+    vpListMemory.current = null;
+    setVpReturnTarget(null);
     try { await postJson("/api/v1/auth/logout"); } finally {
       setCsrfToken("");
       setSession(null);
@@ -549,6 +582,7 @@ function AppCore() {
   const clientDetailView = clientDetail ? (
     <ClientDetailView
       detail={clientDetail}
+      can={can}
       showResourceList={showResourceList}
       openVirtualPosSubscription={openVirtualPosSubscription}
       openVirtualPosCharge={openVirtualPosCharge}
@@ -628,11 +662,14 @@ function AppCore() {
       can={can}
       notices={{ client: clientSaveNotice, plan: planSaveNotice, subscription: subscriptionSaveNotice, charge: chargeSaveNotice }}
       showChannel={showChannel}
-      openVirtualPosClient={openVirtualPosClient}
+      openVirtualPosClient={(record) => openVpFromList(record, "client")}
       openVirtualPosPlan={openVirtualPosPlan}
       openVirtualPosSubscription={openVirtualPosSubscription}
       openVirtualPosPayment={openVirtualPosPayment}
       openProviderRecord={openProviderRecord}
+      openVirtualPosCharge={(record) => openVpFromList(record, "charge")}
+      vpReturnTarget={vpReturnTarget}
+      onVpReturnRestored={() => setVpReturnTarget(null)}
       onNewClient={() => setCreatingClient(true)}
       onNewPlan={() => { setPlanFormError(null); setPlanFieldErrors({}); setPlanSaveNotice(null); setCreatingPlan(true); }}
       onNewSubscription={() => { setSubscriptionFormError(null); setSubscriptionFieldErrors({}); setSubscriptionSaveNotice(null); setCreatingSubscription(true); }}
@@ -646,16 +683,42 @@ function AppCore() {
     />
   ) : null;
 
-  const globalDashboard = <GeneralDashboardView general={general} etl={etl} error={error} setError={setError} can={can} />;
+  const globalDashboard = <GeneralDashboardView general={general} etl={etl} error={error} setError={setError} can={can} onOpenPath={openPath} />;
 
   const tchContent = tch.tchView ? <TchContent tch={tch} showTch={showTch} showTchSubscription={showTchSubscription} onReport={setReportScope} can={can} /> : null;
 
   const summaryRoute = parseRoute(routeLocation.split("?")[0]);
+  const chargeRoute = summaryRoute?.kind === "record" && summaryRoute.source === "virtualpos" && summaryRoute.resource === "charge" ? summaryRoute : null;
+  const clientRoute = summaryRoute?.kind === "record" && summaryRoute.source === "virtualpos" && summaryRoute.resource === "client" ? summaryRoute : null;
   const onSummaryRoute = summaryRoute?.kind === "central" && summaryRoute.view === "summary";
+  const currentPage = session && summaryRoute && canAccessRoute(summaryRoute)
+    ? pageLocation(summaryRoute, canAccessRoute, tchView) : null;
+  const browserTitle = currentPage?.title ? `${currentPage.title} | SynkmetriX` : session === null ? "Iniciar sesión | SynkmetriX" : "SynkmetriX";
+  useEffect(() => {
+    document.title = browserTitle;
+  }, [browserTitle]);
 
   const content = detailLoading ? (
     <main className="app-shell">
-      <p className="muted-copy">Cargando ficha...</p>
+      {clientRoute ? <button className="back-button" onClick={() => showResourceList("virtualpos", "client")}>Volver a clientes VirtualPOS</button> : null}
+      {chargeRoute ? <button className="back-button" onClick={() => showResourceList("virtualpos", "charge")}>Volver a cargos VirtualPOS</button> : null}
+      <p className="muted-copy" role={chargeRoute || clientRoute ? "status" : undefined}>Cargando ficha...</p>
+    </main>
+  ) : clientRoute && clientDetailError ? (
+    <main className="app-shell detail-page">
+      <button className="back-button" onClick={() => showResourceList("virtualpos", "client")}>Volver a clientes VirtualPOS</button>
+      <h1>Ficha de cliente no disponible</h1>
+      <div className="error-message" role="alert"><p>{clientDetailError}</p>
+        <button type="button" className="secondary-button" onClick={() => void openVirtualPosClient({ external_id: clientRoute.externalId }, false)}>Reintentar ficha</button>
+      </div>
+    </main>
+  ) : chargeRoute && chargeDetailError ? (
+    <main className="app-shell detail-page">
+      <button className="back-button" onClick={() => showResourceList("virtualpos", "charge")}>Volver a cargos VirtualPOS</button>
+      <h1>Ficha de cargo no disponible</h1>
+      <div className="error-message" role="alert"><p>{chargeDetailError}</p>
+        <button type="button" className="secondary-button" onClick={() => void openVirtualPosCharge({ external_id: chargeRoute.externalId }, false)}>Reintentar ficha</button>
+      </div>
     </main>
   ) : (
     (clientDetailView ??
@@ -701,7 +764,7 @@ function AppCore() {
       generalView === "report" ? <AutomaticReport /> : generalView === "charges" ? <UnifiedChargesView can={can} onOpenPath={openPath} /> : generalView === "subscriptions" ? <UnifiedSubscriptionsView can={can} onOpenPath={openPath} /> : generalView === "summary" ? (
         // El estado inicial es «summary» aunque el enlace profundo apunte a otra vista: solo se monta el Resumen
         // unificado si la URL es de verdad la suya (así un enlace a otra pantalla no dispara su petición).
-        onSummaryRoute ? <SummaryView /> : <main className="app-shell"><p className="muted-copy">Cargando vista...</p></main>
+        onSummaryRoute ? <SummaryView can={can} onOpenPath={openPath} /> : <main className="app-shell"><p className="muted-copy">Cargando vista...</p></main>
       ) : globalDashboard
     )))
   );
@@ -714,6 +777,7 @@ function AppCore() {
 
   return (
     <DirectCancelContext.Provider value={directCancelAccess}>
+    <SubscriptionMemoryProvider key={JSON.stringify([session.user.id, [...session.user.permissions].sort()])}>
     <div className="app-layout">
       <button
         ref={burgerRef}
@@ -760,6 +824,8 @@ function AppCore() {
         profileOpen={profileView !== null}
         health={channelHealth}
       />
+      <div className="app-page">
+      {currentPage && !onSummaryRoute ?<PageBreadcrumbs crumbs={currentPage.crumbs} onNavigate={openBreadcrumb} /> : null}
       {adminOpen ? (
         <Suspense fallback={<main className="app-shell"><p className="muted-copy">Cargando vista...</p></main>}>
           <AdminPanel permissions={session.user.permissions} isAdmin={session.user.roles.some((role) => role.name === "admin")} tab={adminTab} />
@@ -778,11 +844,13 @@ function AppCore() {
           <Suspense fallback={<main className="app-shell"><p className="muted-copy">Cargando vista...</p></main>}>{content}</Suspense>
         </ContentErrorBoundary>
       )}
+      </div>
       {can("dashboard.view") ? <ChangeToasts /> : null}
       <VirtualPosWriteDialogs writes={vpWrites} vp2Enabled={vp2Enabled} />
       <ProviderWriteDialogs writes={providerWrites} />
       {reportScope ? <ReportDialog scope={reportScope} onClose={() => setReportScope(null)} /> : null}
     </div>
+    </SubscriptionMemoryProvider>
     </DirectCancelContext.Provider>
   );
 }

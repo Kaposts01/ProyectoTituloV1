@@ -10,7 +10,7 @@ import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChannelDashboardView } from "../features/dashboard/ChannelDashboardView";
 import type { ChannelDashboard } from "../features/shared/types";
-import { appReady, listSettled, mountApp, resetApp, type Handler } from "../test/appHarness";
+import { ALL_PERMISSIONS, appReady, listSettled, mountApp, resetApp, type Handler } from "../test/appHarness";
 import { page, paykuClient, rec, paykuSubscription, tokuCustomer, tokuSubscription, vpCharge, vpClient, vpPayment, vpPlan, vpSubscription } from "../test/fixtures";
 import { rawSummary } from "../features/summary/summaryFixtures";
 import { es } from "./es";
@@ -66,7 +66,7 @@ describe("guardián: el detector de valores crudos", () => {
   });
 });
 
-type GuardCase = { name: string; path: string; handlers: Handler[]; ready: () => Promise<unknown> };
+type GuardCase = { name: string; path: string; handlers: Handler[]; ready: () => Promise<unknown>; permissions?: string[] };
 
 /** Vistas guardadas. Se amplía en cada paso de la traducción (docs/engineering/i18n-frontend.md). */
 export const GUARDED_VIEWS: GuardCase[] = [];
@@ -95,7 +95,7 @@ GUARDED_VIEWS.push(
     handlers: [list([]), vpDetail("subscriptions", "sub-1", { subscription: vpSubscription(1), payment_method: null, charges: [vpCharge(1, "pendiente")], charge_total: 1, payments: [], payment_total: 0 })],
     ready: () => screen.findByText("FICHA DE LA SUSCRIPCIÓN"),
   },
-  { name: "lista de clientes VirtualPOS", path: "/virtualpos/clientes", handlers: [list([vpClient(1)])], ready: () => screen.findByRole("button", { name: "Editar" }) },
+  { name: "lista de clientes VirtualPOS", path: "/virtualpos/clientes", handlers: [list([vpClient(1)])], permissions: [...ALL_PERMISSIONS, "virtualpos.clients.update"], ready: () => screen.findByRole("button", { name: "Editar" }) },
   { name: "lista de clientes Payku", path: "/payku/clientes", handlers: [list([paykuClient(1)])], ready: () => screen.findByRole("button", { name: "Eliminar" }) },
   { name: "lista de clientes Toku", path: "/toku/clientes", handlers: [list([tokuCustomer(1)])], ready: () => screen.findByRole("button", { name: "Eliminar" }) },
   {
@@ -163,7 +163,8 @@ GUARDED_VIEWS.push(
     ],
     ready: async () => {
       fireEvent.click(await screen.findByRole("button", { name: "11.111.111-1" }));
-      return screen.findByText(/Ficha general/);
+      // La ficha general ahora es la ficha del socio: título con el nombre y la nota de identidad sin confirmar.
+      return screen.findByRole("heading", { name: /Cliente Uno · identidad sin confirmar/, level: 2 });
     },
   },
 );
@@ -199,7 +200,7 @@ GUARDED_VIEWS.push(
 describe("guardián: vistas de caracterización sin valores crudos en inglés", () => {
   for (const view of GUARDED_VIEWS) {
     it(view.name, async () => {
-      mountApp(view.path, view.handlers);
+      mountApp(view.path, view.handlers, view.permissions ? { permissions: view.permissions } : {});
       await appReady();
       await view.ready();
       await listSettled();

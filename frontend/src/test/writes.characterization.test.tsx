@@ -4,10 +4,14 @@
  */
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { appReady, contentHtml, listSettled, failWith, mountApp, resetApp, type Call, type Handler } from "./appHarness";
+import { appReady, contentHtml, listSettled, failWith, ALL_PERMISSIONS, mountApp as mountHarness, resetApp, type Call, type Handler } from "./appHarness";
 import { page, paykuClient, paykuSubscription, rec, tokuCustomer, tokuSubscription, vpCharge, vpClient, vpPlan, vpSubscription } from "./fixtures";
 
 afterEach(resetApp);
+
+// Mutation scenarios explicitly include the matching client permission.
+const mountApp: typeof mountHarness = (path, handlers = [], options = {}) =>
+  mountHarness(path, handlers, { ...options, permissions: options.permissions ?? [...ALL_PERMISSIONS, "virtualpos.clients.update"] });
 
 const records = (items: unknown[], total = items.length): Handler => ["GET", "/api/v1/staging/records", page(items, total)];
 const form = (name: string) => screen.getByRole("form", { name });
@@ -215,7 +219,7 @@ describe("Suscripciones VirtualPOS: cancelar y crear cargo", () => {
     fireEvent.click(within(d).getByRole("button", { name: "Confirmar cancelación" }));
     await waitFor(() => expect(app.find("DELETE", "/api/v1/writes/virtualpos/subscriptions/sub-1")).toHaveLength(1));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Cancelar suscripción VirtualPOS" })).toBeNull());
-    expect(screen.getByText("Cancelada")).toBeTruthy();
+    expect(await screen.findByText("Cancelada")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Cancelar Sub" })).toBeNull();
   });
 
