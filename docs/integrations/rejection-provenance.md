@@ -68,4 +68,4 @@ La capa nueva todavia no esta conectada a endpoints, pantallas o persistencia. L
 
 ## Verificacion
 
-77 pruebas puras aprobadas: trazabilidad, catalogo Toku y formato existente. Incluyen conflictos, aislamiento entre proveedores, claves internas/derivadas, mensajes largos, privacidad de repr e importacion sin runtime. Ruff completo aprobado. No se ejecutaron bases, aplicacion, migraciones, lecturas de proveedor, entrenamiento o pruebas con datos reales. La CI heredada de main permanece sin cambios y no se ejecuta remotamente porque esta rama no se publica.
+77 pruebas puras aprobadas: trazabilidad, catalogo Toku y formato existente. Incluyen conflictos, aislamiento entre proveedores, claves internas/derivadas, mensajes largos, privacidad de repr e importacion sin runtime. Ruff completo aprobado. No se ejecutaron bases, aplicacion, migraciones, lecturas de proveedor, entrenamiento o pruebas con datos reales. La CI heredada de main permanece sin cambios, con backend y frontend habilitados. Durante la preparacion local no se ejecuto CI remota; su resultado se comprueba al publicar la rama y abrir un PR autorizado.
