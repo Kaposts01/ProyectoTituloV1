@@ -4,7 +4,7 @@ Fecha: 2026-12-07. Codigo de entrenamiento y extractor revisable, **sin modelos 
 
 ## 1. Que contiene y que debes revisar
 
-Incluye contratos/dataset, taxonomia, etiquetas contextuales independientes, exportacion privada, particiones temporales, evaluacion ML-07, pipelines y ejecutor ML-15, extractor, pruebas puras y 19 wheels con hashes. P1 clasifica motivos con TF-IDF/logistica; P2 compara logistica/HistGradientBoosting para pago completo a treinta dias y calibra con sigmoid separado. Las reglas y la prevalencia son referencias, no modelos adicionales entrenados.
+Incluye contratos/dataset, taxonomia, etiquetas contextuales independientes, exportacion privada, particiones temporales, evaluacion ML-07, pipelines y ejecutor ML-15, extractor, pruebas puras y 20 wheels con hashes. P1 clasifica motivos con TF-IDF/logistica; P2 compara logistica/HistGradientBoosting para pago completo a treinta dias y calibra con sigmoid separado. Las reglas y la prevalencia son referencias, no modelos adicionales entrenados.
 
 No contiene API, ORM, migraciones, .env, claves, filas del CRM, skills, snapshots, corridas, artefactos aprendidos o cargador operativo. La carpeta wheels permite instalar dependencias sin internet; debes tener **Windows AMD64, CPython 3.14 y Git** ya instalados. Otro sistema requiere otro lock y revision; no renombres wheels para superar incompatibilidades.
 
