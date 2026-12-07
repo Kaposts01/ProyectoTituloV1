@@ -30,4 +30,4 @@ Revisar SQL, permisos/custodia privada, cobertura temporal y etiquetas con sus d
 
 ## Publicacion
 
-Publicacion autorizada exclusivamente en [la rama de traspaso](https://github.com/Kaposts01/ProyectoTituloV1/tree/codex/ml-traspaso-completo-20261207). En el control previo, la rama remota aun no existia y master apuntaba a `924ef9e4f33d0a24d57065d624ea9b1fb3f87753`. El push se realiza despues de este checkpoint; su resultado se comprueba por la referencia remota, sin modificar master.
+Publicada exclusivamente en [la rama de traspaso](https://github.com/Kaposts01/ProyectoTituloV1/tree/codex/ml-traspaso-completo-20261207). GitHub y git ls-remote confirmaron el primer checkpoint publicado `949181f3aead42b9a46b577e87fe0a23d9539282`. Master conserva `924ef9e4f33d0a24d57065d624ea9b1fb3f87753`. Los checks remoto pure-ml/frontend iniciaron y backend quedo skipped segun el alcance sin base; su resultado final se consulta en Actions. Este cierre documental agrega un commit posterior sobre la misma rama, sin modificar master.
