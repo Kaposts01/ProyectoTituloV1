@@ -38,6 +38,8 @@ Pruebas SQL usan conexiones falsas, con negativos de rol/URL/limite/rollback y d
 
 No se conecto ni consulto una base, ni siquiera para comprobar esquema/SQL; esa validacion real queda con el socio. No se arranco CRM, scheduler o integraciones. No se certifican metricas, disponibilidad historica, cobertura, ausencia total de PII en datos del socio o rendimiento cientifico.
 
+Context7 no estuvo disponible en esta sesion; se consulto documentacion oficial de PostgreSQL y psycopg sobre transacciones de lectura, enlazada en la guia. Esto no sustituye validar el SQL y el esquema de la copia del socio.
+
 ## Correcciones encontradas al verificar la entrega
 
 1. En este equipo el directorio de usuario tambien pertenece a un repositorio Git. El bootstrap inicial demasiado restrictivo lo rechazo; ahora verifica inventario exacto, exige ausencia de .git propio y crea un repositorio solo dentro de la entrega nueva, sin cambiar el padre. Tiene regresion especifica.
