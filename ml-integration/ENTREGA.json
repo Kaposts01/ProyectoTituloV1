@@ -1,0 +1,835 @@
+{
+  "automatic_apply": false,
+  "base_revision": "924ef9e4f33d0a24d57065d624ea9b1fb3f87753",
+  "distribution": "versioned-source-only",
+  "excluded": [
+    "personal skills",
+    "actual env/secrets",
+    "dedicated local QA audit report/JSON and logs",
+    "private data/snapshots/keys",
+    "model weights",
+    "old full CRM files",
+    "applied migration rewriting"
+  ],
+  "files": {
+    "README.md": {
+      "bytes": 385,
+      "role": "versioned_delivery_entry_point",
+      "sha256": "6c4840c189408bde6909f098ee7f68cc751aed8d879ec35c850cae07f3003ccf"
+    },
+    "historial/docs/decisions/ADR-002-motor-rechazos-asistido.md": {
+      "bytes": 3782,
+      "original_path": "docs/decisions/ADR-002-motor-rechazos-asistido.md",
+      "role": "proposed_decision_not_accepted",
+      "sha256": "ed98377bc4e6044be339703ca00d824ce87036c016e5c66f2a7b68a0de42dd6d",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "historial/docs/planning/ml-rechazos/DEFINICIONES.md": {
+      "bytes": 6745,
+      "original_path": "docs/planning/ml-rechazos/DEFINICIONES.md",
+      "role": "historical_document_not_current_runbook",
+      "sha256": "f8ca1194de0673c31f2a18e24401e0aa55c9fc64b05b0d607992043d48b159dc",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "historial/docs/planning/ml-rechazos/GUIA-SOCIO.md": {
+      "bytes": 17080,
+      "original_path": "docs/planning/ml-rechazos/GUIA-SOCIO.md",
+      "role": "historical_document_not_current_runbook",
+      "sha256": "e2739213c689e81c4cea0f6ddaf287faef5a3c7aef47b76a69a56c1292818d7b",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "historial/docs/planning/ml-rechazos/ML-02-TAXONOMIA.md": {
+      "bytes": 7294,
+      "original_path": "docs/planning/ml-rechazos/ML-02-TAXONOMIA.md",
+      "role": "historical_document_not_current_runbook",
+      "sha256": "8407ce8e05e5adf89d590fcf416f6a7b722f17e28b2b0bddbc381921f418d25f",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "historial/docs/planning/ml-rechazos/ML-03-ANOTACION.md": {
+      "bytes": 8128,
+      "original_path": "docs/planning/ml-rechazos/ML-03-ANOTACION.md",
+      "role": "historical_document_not_current_runbook",
+      "sha256": "bdd30b5f509d6974adc7a015aeb2832193fedd123b19c2afebecb2e9ede9694e",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "historial/docs/planning/ml-rechazos/ML-04-DATASET-TEMPORAL.md": {
+      "bytes": 13627,
+      "original_path": "docs/planning/ml-rechazos/ML-04-DATASET-TEMPORAL.md",
+      "role": "historical_document_not_current_runbook",
+      "sha256": "2b762ec4dba74a20058562ab126851b074eba5a38e9c3dfbb413415ce1268cdd",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "historial/docs/planning/ml-rechazos/ML-05-EXPORTACION.md": {
+      "bytes": 11853,
+      "original_path": "docs/planning/ml-rechazos/ML-05-EXPORTACION.md",
+      "role": "historical_document_not_current_runbook",
+      "sha256": "e0822395d138dfa5bb001259e32c8cc5ff197b3ea5d59f30d4819068cbfff1b9",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "historial/docs/planning/ml-rechazos/ML-06-EVALUACION.md": {
+      "bytes": 14869,
+      "original_path": "docs/planning/ml-rechazos/ML-06-EVALUACION.md",
+      "role": "historical_document_not_current_runbook",
+      "sha256": "a0b4301e2db05d91972f4cb0a30b199a6d7a9da6909292cd50b53bf07165576f",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "historial/docs/planning/ml-rechazos/ML-07-EVALUAR-MODELOS.md": {
+      "bytes": 16096,
+      "original_path": "docs/planning/ml-rechazos/ML-07-EVALUAR-MODELOS.md",
+      "role": "historical_document_not_current_runbook",
+      "sha256": "44f362bd657152133b8b67fa00a4e11edecfc605ff0b50e7bb97c9b54e6aebbf",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "historial/docs/planning/ml-rechazos/ML-08-PIPELINES-ARTEFACTOS.md": {
+      "bytes": 13585,
+      "original_path": "docs/planning/ml-rechazos/ML-08-PIPELINES-ARTEFACTOS.md",
+      "role": "historical_document_not_current_runbook",
+      "sha256": "12c798a8e7d5937b4e90d28ca02a338efad60232518d3c3b2a542124a7d58950",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "historial/docs/planning/ml-rechazos/ML-09-MOTOR-POLITICA.md": {
+      "bytes": 11394,
+      "original_path": "docs/planning/ml-rechazos/ML-09-MOTOR-POLITICA.md",
+      "role": "historical_document_not_current_runbook",
+      "sha256": "5494790b4aaac4b606cc5b4042864e755d010f0a4e7ce2b6dd90418bed81ea99",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "historial/docs/planning/ml-rechazos/ML-10-LOTES-SOMBRA.md": {
+      "bytes": 11156,
+      "original_path": "docs/planning/ml-rechazos/ML-10-LOTES-SOMBRA.md",
+      "role": "historical_document_not_current_runbook",
+      "sha256": "5266f62d1da7ed0e28c73581d6acf940c3493998d56d2057671d335917e96ed0",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "historial/docs/planning/ml-rechazos/ML-11-API-PERMISOS.md": {
+      "bytes": 10986,
+      "original_path": "docs/planning/ml-rechazos/ML-11-API-PERMISOS.md",
+      "role": "historical_document_not_current_runbook",
+      "sha256": "fd347cceef16c72db510140d25448902434d59293f30fa996612ab05ee04c8de",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "historial/docs/planning/ml-rechazos/ML-12-PILOTO-RECUPERADOR.md": {
+      "bytes": 9350,
+      "original_path": "docs/planning/ml-rechazos/ML-12-PILOTO-RECUPERADOR.md",
+      "role": "historical_document_not_current_runbook",
+      "sha256": "3cb5546f68ff6bef215e6a1e56aa4f32c44c2a85703a3f9056309a89a13c3d63",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "historial/docs/planning/ml-rechazos/ML-13-MONITOREO-CANDIDATOS.md": {
+      "bytes": 11915,
+      "original_path": "docs/planning/ml-rechazos/ML-13-MONITOREO-CANDIDATOS.md",
+      "role": "historical_document_not_current_runbook",
+      "sha256": "31225303d1d9abd088896eea56e1e2ded477d191665d11cde71f87aabb2d1ba2",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "historial/docs/planning/ml-rechazos/ML-14-MEDICION-PROSPECTIVA.md": {
+      "bytes": 13669,
+      "original_path": "docs/planning/ml-rechazos/ML-14-MEDICION-PROSPECTIVA.md",
+      "role": "historical_document_not_current_runbook",
+      "sha256": "59695cbeb608bd094aeccdc40cda5ed2623534136892fc7484f7484c84de1ce3",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "historial/docs/planning/ml-rechazos/ML-15-EJECUTOR.md": {
+      "bytes": 10484,
+      "original_path": "docs/planning/ml-rechazos/ML-15-EJECUTOR.md",
+      "role": "historical_document_not_current_runbook",
+      "sha256": "16fbecce6125f225250fcde318e3accdd3b1f3d728237fad255bc48bf69d26bb",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "historial/docs/planning/ml-rechazos/PLAN.md": {
+      "bytes": 21099,
+      "original_path": "docs/planning/ml-rechazos/PLAN.md",
+      "redacted_local_qa_context": true,
+      "role": "historical_document_not_current_runbook",
+      "sha256": "e3550cbd362129a6b9561079e3e7410480e2626a340f4a764719d997dd96c56a",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a",
+      "source_sha256": "142c9406287d0befb2270fab5c4ee3ab21f1f1124b98324394ac44ccda594854"
+    },
+    "historial/docs/planning/ml-rechazos/VALIDACION-SOCIO.md": {
+      "bytes": 14012,
+      "original_path": "docs/planning/ml-rechazos/VALIDACION-SOCIO.md",
+      "role": "historical_document_not_current_runbook",
+      "sha256": "61fa049c07bdfd895f30748d52c693d9779df1803500cde8b89aed9ad56a1eb8",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/archivos-nuevos/app/api/v1/routes/ml.py": {
+      "bytes": 18712,
+      "original_path": "app/api/v1/routes/ml.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "2dbc1cbb681ea0b20b1048bb1c4e2038506987597b2adfce4d4b39a9e9566884",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/archivos-nuevos/app/ml/__init__.py": {
+      "bytes": 89,
+      "original_path": "app/ml/__init__.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "f12789727abab7324e459ec852fe5908e04b7cda4cc336a62f704d72bb4f4101",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/app/ml/annotation_contract.py": {
+      "bytes": 8541,
+      "original_path": "app/ml/annotation_contract.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "000ae399b7bff5d2968e1a7fa6d5c23f6517860aefa7351631dc357ae4f1aae9",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/app/ml/artifacts.py": {
+      "bytes": 9626,
+      "original_path": "app/ml/artifacts.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "416566dcafb875b69b615db766943160caf5e9f7df90d1262e02a6c63ba04242",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/app/ml/batch_contract.py": {
+      "bytes": 3268,
+      "original_path": "app/ml/batch_contract.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "4cfb9312227b968635e78b5c51ba6cd58073fcfb3033ccc0879995d2cdafe599",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/archivos-nuevos/app/ml/dataset_export.py": {
+      "bytes": 7475,
+      "original_path": "app/ml/dataset_export.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "ce6e47154f7388e124e0d206225197d3cdb1a26d3c6596c6b7ea44ae27dde7c1",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/app/ml/evaluation_metrics.py": {
+      "bytes": 7791,
+      "original_path": "app/ml/evaluation_metrics.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "2b451f3e29e0bc4804331a8c737c37785f3d9af6f591e16254344cdfc1f1dac7",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/app/ml/evaluation_package.py": {
+      "bytes": 6623,
+      "original_path": "app/ml/evaluation_package.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "8fbaf72cabf713851a09565b7ff7493101748d5ba933b2051804f4ebcd8df1b0",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/app/ml/evaluation_protocol.py": {
+      "bytes": 10708,
+      "original_path": "app/ml/evaluation_protocol.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "0cbef51f11311d2760fee1b9f2125a07a848847794e56e4879a5d92e83877554",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/app/ml/evaluation_signing.py": {
+      "bytes": 1251,
+      "original_path": "app/ml/evaluation_signing.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "202147c72462da1de531d1af2e669281954337e8b5ac4103964ff9828afbb0a1",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/app/ml/export_files.py": {
+      "bytes": 10049,
+      "original_path": "app/ml/export_files.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "828362e29fc4dfd223bc3dd197dc30da23976e072c9a4e76f8f98a79b8782d0c",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/app/ml/export_snapshot.py": {
+      "bytes": 8847,
+      "original_path": "app/ml/export_snapshot.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "bd0b5358fe69f1314538db1c140eccd71ff0a779ed6381bb90cc3f47e0644c22",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/app/ml/extraction.py": {
+      "bytes": 11278,
+      "original_path": "app/ml/extraction.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "5902963341aef80ae26c386448a528e327310668ed342eac0145d55875c017d2",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/app/ml/extraction_db.py": {
+      "bytes": 3271,
+      "original_path": "app/ml/extraction_db.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "a2aa46e6e4b059a1149b580ebf50a124e9b4e645b19c2d22bf408f8548fe76d9",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/app/ml/model_evaluation.py": {
+      "bytes": 15815,
+      "original_path": "app/ml/model_evaluation.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "93c4af0925dafd2c8356692da3570029ab6c0a25bb72ec0d1ab59dd77d909792",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/app/ml/monitoring.py": {
+      "bytes": 19053,
+      "original_path": "app/ml/monitoring.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "2118691cb414300f825c5719a5a1f6582a2cab04d5d961fccf5ee2f702ca163f",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/archivos-nuevos/app/ml/offline_release.py": {
+      "bytes": 4250,
+      "original_path": "app/ml/offline_release.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "ee5334a68706b0b4f64891ef1aa4ff83486f55bc772eea1c1d848665cb66872a",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/app/ml/pipelines.py": {
+      "bytes": 7133,
+      "original_path": "app/ml/pipelines.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "f5c5bc261340a93a17ab89abe17ba9a985fe9074bf4a6af95395547aadd86a41",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/app/ml/prospective.py": {
+      "bytes": 16627,
+      "original_path": "app/ml/prospective.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "4490ffab2deddc1c33860fb531411ca1ecd9eaca31be667b51e9d483fd9743a1",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/archivos-nuevos/app/ml/recommendation.py": {
+      "bytes": 11005,
+      "original_path": "app/ml/recommendation.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "bb08052700df15f4ce5c3aae0d7c4d7d2eb225e069d5352da85e83c627bffda3",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/archivos-nuevos/app/ml/taxonomy.py": {
+      "bytes": 14508,
+      "original_path": "app/ml/taxonomy.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "7a5bfa307ebd4133b7dab271ecf04b245b2703be3abfcb6e90a50e5519705293",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/app/ml/temporal_dataset.py": {
+      "bytes": 15982,
+      "original_path": "app/ml/temporal_dataset.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "dbc4643b58f75c1c9e00ddb54fade16d7fe2269b1aba69084b2c85a8e2ad3e40",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/app/ml/training.py": {
+      "bytes": 10134,
+      "original_path": "app/ml/training.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "8e1745375a8e94ec523afd4e1db6d46128dccd60ec4912a4d563e9b8a8661a9d",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/app/ml/training_limits.py": {
+      "bytes": 4231,
+      "original_path": "app/ml/training_limits.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "0390f1d83b2b0e7c76dba6abde4719faca5c007013be59da2e2c8879a934a9f9",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/app/ml/training_runtime.py": {
+      "bytes": 1501,
+      "original_path": "app/ml/training_runtime.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "0a49821e875622a387ae30786ea079679a4dd94b8c2b06d01330916421ee5ab5",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/app/models/ml_artifact.py": {
+      "bytes": 4101,
+      "original_path": "app/models/ml_artifact.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "0e96d11ebba443bcf574e6ae06b6fbf939d9ed83e89f3608c1788f8b9088ea0c",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/archivos-nuevos/app/models/ml_batch.py": {
+      "bytes": 6927,
+      "original_path": "app/models/ml_batch.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "991c3e8c19a1346503c969b061c531a1d74114ad15cb8f4ea01744a34db508b3",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/archivos-nuevos/app/models/ml_prospective.py": {
+      "bytes": 2942,
+      "original_path": "app/models/ml_prospective.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "1a45cfed22ecb6433445afc92a7f21eb580a6aeecb3d4a1c9b8b12ba6991e09b",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/archivos-nuevos/app/models/rejection_annotation.py": {
+      "bytes": 3594,
+      "original_path": "app/models/rejection_annotation.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "2c516bc17bcdac4c8ec58a936dab4ad4e064c14ab453ad10a767b3d6cac20b90",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/archivos-nuevos/app/services/ml_artifacts.py": {
+      "bytes": 7722,
+      "original_path": "app/services/ml_artifacts.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "1a87d5c0bce03e0bc21b83be4df67eaca7758f3d806a670623e8283dd5be9733",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/archivos-nuevos/app/services/ml_batches.py": {
+      "bytes": 12801,
+      "original_path": "app/services/ml_batches.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "6f03c5f11dc66021b5a4ad480c8051a0dfbc279da32a12d87eba5f370889ab02",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/archivos-nuevos/app/services/ml_core_reader.py": {
+      "bytes": 7935,
+      "original_path": "app/services/ml_core_reader.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "c5c9b443b23f8b81784543914c0a6366cf5abf647d293eac75e3b42093588dc8",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/archivos-nuevos/app/services/ml_permissions.py": {
+      "bytes": 2183,
+      "original_path": "app/services/ml_permissions.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "5ef63b60970e4849b9a954b6f025ed2d0a63c2099820848fde2703f90c49ba0a",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/archivos-nuevos/app/services/ml_prospective.py": {
+      "bytes": 6680,
+      "original_path": "app/services/ml_prospective.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "5d4b568f602555860506a10afb09adc591ba54bb1d9e0908ce52fe494661d2e6",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/archivos-nuevos/app/services/rejection_annotations.py": {
+      "bytes": 5130,
+      "original_path": "app/services/rejection_annotations.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "3fd4bef25b7411261a089543f7d2a80baa3c6b02c3d42883cb36b32782d9eb2e",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/archivos-nuevos/docs/planning/ml-offline/GUIA-SOCIO.md": {
+      "bytes": 20183,
+      "original_path": "docs/planning/ml-offline/GUIA-SOCIO.md",
+      "role": "new_source_review_before_copy",
+      "sha256": "3eef1e03206b3405a553f3de84880ea2d24f7406eb7a2f97bd609b8faff357d2",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/frontend/.env.example": {
+      "bytes": 195,
+      "original_path": "frontend/.env.example",
+      "role": "new_source_review_before_copy",
+      "sha256": "69adc02191740dc9e81b35458234b0d291f06372a76f82948af0abebc5aa1703",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/archivos-nuevos/frontend/src/features/recovery/RecoveryPilot.tsx": {
+      "bytes": 7611,
+      "original_path": "frontend/src/features/recovery/RecoveryPilot.tsx",
+      "role": "new_source_review_before_copy",
+      "sha256": "6e3b28953eae3c2735e2bf65e940b799201a5e7f0510f545efdc7651a4309086",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/archivos-nuevos/frontend/src/features/recovery/pilotContract.ts": {
+      "bytes": 7005,
+      "original_path": "frontend/src/features/recovery/pilotContract.ts",
+      "role": "new_source_review_before_copy",
+      "sha256": "151af3784159fd01d8615d9729d58ce91a04f66c5dedd5fa0e38f476dd993919",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/archivos-nuevos/frontend/src/features/recovery/recoveryPilot.css": {
+      "bytes": 2754,
+      "original_path": "frontend/src/features/recovery/recoveryPilot.css",
+      "role": "new_source_review_before_copy",
+      "sha256": "8bec75482d7af5a0982665f4c1386bfa1eec8a7c4914a0b0f332f4ab6ced4eab",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/archivos-nuevos/requirements-extract.lock": {
+      "bytes": 496,
+      "original_path": "requirements-extract.lock",
+      "role": "new_source_review_before_copy",
+      "sha256": "b3284bd87d97ff9a90699c2d9497141a1b3c79b44294f6bf64ae0b1feb6c9138",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/requirements-ml.lock": {
+      "bytes": 1656,
+      "original_path": "requirements-ml.lock",
+      "role": "new_source_review_before_copy",
+      "sha256": "b6d6d3d1790e114cd2def9829a166cd150c46c57b2d42245cd5f88bfc33c9748",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/requirements-offline.lock": {
+      "bytes": 53,
+      "original_path": "requirements-offline.lock",
+      "role": "new_source_review_before_copy",
+      "sha256": "9c6454e1736661a72afcc553542995e65bd787f64cc0309a0c6e0b69bc48a4c6",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/scripts/ml/audit_readiness.py": {
+      "bytes": 16204,
+      "original_path": "scripts/ml/audit_readiness.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "34d2365623067d2e11fdb0178e51d6cc0ac9811e2662861d66d40b04b0d1382a",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/archivos-nuevos/scripts/ml/bootstrap_offline.py": {
+      "bytes": 3261,
+      "original_path": "scripts/ml/bootstrap_offline.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "a428ddcce2ba8645356d4be735fdefe287d57cb7b5e45f6551fd68faad8ccf0b",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/scripts/ml/build_offline_release.py": {
+      "bytes": 1735,
+      "original_path": "scripts/ml/build_offline_release.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "e9173a8867906d5fedfcd6d0d6517eb7018dbb40153c4e65dadd2dad15566c9a",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/scripts/ml/check_pipeline_construction.py": {
+      "bytes": 2241,
+      "original_path": "scripts/ml/check_pipeline_construction.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "e23b330a038e9c75e5430721832ff67f388bc8e1aecdf92a385615d3b6506900",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/archivos-nuevos/scripts/ml/evaluate_models.py": {
+      "bytes": 11296,
+      "original_path": "scripts/ml/evaluate_models.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "ba857f3839d651071cd3f02f0cca08b9c3cfb176e4c578b1e3cc3669661fdfa6",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/scripts/ml/export_dataset.py": {
+      "bytes": 5357,
+      "original_path": "scripts/ml/export_dataset.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "f1ebb225c37615f893fb5a327a27a148f96bba9625ec3f19847c4ea4dccbf942",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/scripts/ml/extract_snapshot.py": {
+      "bytes": 6050,
+      "original_path": "scripts/ml/extract_snapshot.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "9591c33f2bb0767405c4ce383398df62edffd28c30b93cd40d2e77566e0d7b5a",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/scripts/ml/measure_prospective.py": {
+      "bytes": 3905,
+      "original_path": "scripts/ml/measure_prospective.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "c892b4f7dd47222079f8a1c6c0e4d86d1aa8aaa2aa7c064229e975aa2ce7fbdd",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/archivos-nuevos/scripts/ml/monitor_rejections.py": {
+      "bytes": 5641,
+      "original_path": "scripts/ml/monitor_rejections.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "d6c0a1931f62924ee9b6ae088dfd5da39d597d07ed2ef9728706263394e837c2",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/archivos-nuevos/scripts/ml/prepare_artifacts.py": {
+      "bytes": 5723,
+      "original_path": "scripts/ml/prepare_artifacts.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "cfd79ae2590e72bea5c26bd29f092e3c91da14c76e614809d1edbe15e955c737",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/scripts/ml/prepare_evaluation.py": {
+      "bytes": 5259,
+      "original_path": "scripts/ml/prepare_evaluation.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "81e8c324aab9def292b3bb47893c05ffe1840af9efc42182c4208b5938b171a5",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/scripts/ml/report_results.py": {
+      "bytes": 2019,
+      "original_path": "scripts/ml/report_results.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "bbc5d36deb61ccc8397934c98591cbf96fab7fc1f25fa096bb624a947a04193d",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/archivos-nuevos/scripts/ml/train_models.py": {
+      "bytes": 7220,
+      "original_path": "scripts/ml/train_models.py",
+      "role": "new_source_review_before_copy",
+      "sha256": "f3ccd3da3b0251620c243655d54d494ce9e5c2505193d2469cdd17f881ba7d1b",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/destino-base.json": {
+      "bytes": 8951,
+      "original_path": null,
+      "role": "target_code_fingerprints_no_configuration_values",
+      "sha256": "9bc90b52708cede94d5d8167e8db3bba9fb0e18c6ba74b10727085dffa1819fe",
+      "source_revision": null
+    },
+    "integracion/migraciones-a-reconciliar/local/20261118_0082_scope_client_attributes.py.reference": {
+      "bytes": 1402,
+      "original_path": "alembic/versions/20261118_0082_scope_client_attributes.py",
+      "role": "migration_reference_never_apply_verbatim",
+      "sha256": "73251ec464426af9284bdec2859abbf0d81085265f18f4fb29dedf683bb201d3",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/migraciones-a-reconciliar/local/20261124_0083_rejection_annotations.py.reference": {
+      "bytes": 7046,
+      "original_path": "alembic/versions/20261124_0083_rejection_annotations.py",
+      "role": "migration_reference_never_apply_verbatim",
+      "sha256": "df977df64c22e069f9abd595a461eefc979e7db2c563c6c9b36314335e68ce8c",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/migraciones-a-reconciliar/local/20261125_0084_ml_artifact_registry.py.reference": {
+      "bytes": 6872,
+      "original_path": "alembic/versions/20261125_0084_ml_artifact_registry.py",
+      "role": "migration_reference_never_apply_verbatim",
+      "sha256": "cf3cc3243d3e978d085777266379adb17e3a027cc1678a43fc82e39fce1ffac3",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/migraciones-a-reconciliar/local/20261125_0085_ml_shadow_batches.py.reference": {
+      "bytes": 8463,
+      "original_path": "alembic/versions/20261125_0085_ml_shadow_batches.py",
+      "role": "migration_reference_never_apply_verbatim",
+      "sha256": "bc35b05fd57caeabd7a0d3305ecdfae93f05a1d8463bd239a4bed77e599c65d5",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/migraciones-a-reconciliar/local/20261125_0086_ml_api_permissions.py.reference": {
+      "bytes": 1751,
+      "original_path": "alembic/versions/20261125_0086_ml_api_permissions.py",
+      "role": "migration_reference_never_apply_verbatim",
+      "sha256": "908cabf1381060b0957fab77305fbe886913c5f94c0b74c7845cec8ccdd61112",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/migraciones-a-reconciliar/local/20261125_0087_ml_prospective_ledger.py.reference": {
+      "bytes": 6391,
+      "original_path": "alembic/versions/20261125_0087_ml_prospective_ledger.py",
+      "role": "migration_reference_never_apply_verbatim",
+      "sha256": "f57d0092a6c06ea5546d673a11355a01e7af5d966bb963a84ec92d43172ba3c7",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/migraciones-a-reconciliar/master/20261117_0082_drop_vp_sub_active_plan_client_index.py.reference": {
+      "bytes": 1282,
+      "original_path": "alembic/versions/20261117_0082_drop_vp_sub_active_plan_client_index.py",
+      "role": "baseline_migration_reference",
+      "sha256": "d75e09fbd72842f04da0d9f1e92f5bcf769537a8b8df81ea8456ff2efe838ccc",
+      "source_revision": "924ef9e4f33d0a24d57065d624ea9b1fb3f87753"
+    },
+    "integracion/migraciones-a-reconciliar/master/20261118_0083_scope_client_attributes.py.reference": {
+      "bytes": 1402,
+      "original_path": "alembic/versions/20261118_0083_scope_client_attributes.py",
+      "role": "baseline_migration_reference",
+      "sha256": "7017aca8d900b839dc1ca55d657db1ba5ee67c12f801db51c75b1fcf20e8d9c2",
+      "source_revision": "924ef9e4f33d0a24d57065d624ea9b1fb3f87753"
+    },
+    "integracion/migraciones-a-reconciliar/master/20261119_0084_user_google_email.py.reference": {
+      "bytes": 1113,
+      "original_path": "alembic/versions/20261119_0084_user_google_email.py",
+      "role": "baseline_migration_reference",
+      "sha256": "5326fa9942b8a984303f436f9e991449429bf2138f67b0dec2d72878d677045f",
+      "source_revision": "924ef9e4f33d0a24d57065d624ea9b1fb3f87753"
+    },
+    "integracion/migraciones-a-reconciliar/master/20261120_0085_report_dispatches.py.reference": {
+      "bytes": 2074,
+      "original_path": "alembic/versions/20261120_0085_report_dispatches.py",
+      "role": "baseline_migration_reference",
+      "sha256": "a48f2b8d387745c7c8023ca14c49aae8d6a4b34e21c6b5c93639b53ffdaf9493",
+      "source_revision": "924ef9e4f33d0a24d57065d624ea9b1fb3f87753"
+    },
+    "integracion/parches/01-910873c.patch": {
+      "bytes": 605,
+      "original_path": null,
+      "role": "shared_files_patch_review_required",
+      "sha256": "73152568d28930f137954c6109e4212e38fa643a5aa5337736db1e2a7a765328",
+      "source_revision": "910873c"
+    },
+    "integracion/parches/02-a63ea99.patch": {
+      "bytes": 460,
+      "original_path": null,
+      "role": "shared_files_patch_review_required",
+      "sha256": "b68d07e196cdbcd52979cde355f22ba47ca1a6978259d2a9d68f8fe392092b9b",
+      "source_revision": "a63ea99"
+    },
+    "integracion/parches/03-535c007.patch": {
+      "bytes": 1998,
+      "original_path": null,
+      "role": "shared_files_patch_review_required",
+      "sha256": "763da008d3eb2a6f205e856791fac055b539e1597734fbb5e0ee37a65ee4c93a",
+      "source_revision": "535c007"
+    },
+    "integracion/parches/04-120849c.patch": {
+      "bytes": 3148,
+      "original_path": null,
+      "role": "shared_files_patch_review_required",
+      "sha256": "9c5cbc771c465f18fb9852397118357080703546b2df4d993072451e4953fce9",
+      "source_revision": "120849c"
+    },
+    "integracion/parches/05-6619114.patch": {
+      "bytes": 3529,
+      "original_path": null,
+      "role": "shared_files_patch_review_required",
+      "sha256": "4334aea43a336e2747a07082eec3b7bf41def5ed30e190fe8c76eed5cc1d25ca",
+      "source_revision": "6619114"
+    },
+    "integracion/parches/06-3008900.patch": {
+      "bytes": 424,
+      "original_path": null,
+      "role": "shared_files_patch_review_required",
+      "sha256": "386aee43c873b81024db6c204c5f9416ee397d068e502bfda4840af35352b690",
+      "source_revision": "3008900"
+    },
+    "integracion/pruebas/frontend/src/features/recovery/RecoveryPilot.test.tsx.reference": {
+      "bytes": 8914,
+      "original_path": "frontend/src/features/recovery/RecoveryPilot.test.tsx",
+      "role": "test_reference_not_autorun",
+      "sha256": "030113af5107ad970533bbb28f98851343deb69d01c4d8ec22b6294a3c7e8229",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/pruebas/scripts/ml/tests/test_audit_readiness.py.reference": {
+      "bytes": 3611,
+      "original_path": "scripts/ml/tests/test_audit_readiness.py",
+      "role": "test_reference_not_autorun",
+      "sha256": "1c6ca006d7774f88c283d3f9947ca68f9f43e794ce52743eec6477794d4cbddb",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/pruebas/tests/test_ml_annotation_contract.py.reference": {
+      "bytes": 4552,
+      "original_path": "tests/test_ml_annotation_contract.py",
+      "role": "test_reference_not_autorun",
+      "sha256": "a06c0083f3d67e8a07b8b5b75b772663a137d4e1eaa404ae16197291b8e0fbf3",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/pruebas/tests/test_ml_annotations.py.reference": {
+      "bytes": 11261,
+      "original_path": "tests/test_ml_annotations.py",
+      "role": "test_reference_not_autorun",
+      "sha256": "a529ae7cd479a96c56729f64548f889bf26798151d55fa1a5ffc67a83ad97a9b",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/pruebas/tests/test_ml_api.py.reference": {
+      "bytes": 24300,
+      "original_path": "tests/test_ml_api.py",
+      "role": "test_reference_not_autorun",
+      "sha256": "9d65ca1403c14009996caafbc7b6b0cbb22bf2087ec2ba229bf51b88a3dac9e0",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/pruebas/tests/test_ml_artifact_registry.py.reference": {
+      "bytes": 9485,
+      "original_path": "tests/test_ml_artifact_registry.py",
+      "role": "test_reference_not_autorun",
+      "sha256": "753a1c8dc2b0f277ec963fe1e0965f2222a54ea7b0cbdfa54719b9f625a8d7dc",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/pruebas/tests/test_ml_artifacts.py.reference": {
+      "bytes": 7779,
+      "original_path": "tests/test_ml_artifacts.py",
+      "role": "test_reference_not_autorun",
+      "sha256": "ac3894a3617e62137e8f1cb730a9540fd7dc83ec7ed20031689c52a1c7f6b07c",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/pruebas/tests/test_ml_batch_contract.py.reference": {
+      "bytes": 2402,
+      "original_path": "tests/test_ml_batch_contract.py",
+      "role": "test_reference_not_autorun",
+      "sha256": "9e60ceaf0130d6ed812a1ec7cc38102058ceac616b88e5d52d2c6ac1aeb51fb6",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/pruebas/tests/test_ml_batches.py.reference": {
+      "bytes": 14440,
+      "original_path": "tests/test_ml_batches.py",
+      "role": "test_reference_not_autorun",
+      "sha256": "399570269353adf58714bf149cd1e9ed4a0982d5f342212cef733a12476f784f",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/pruebas/tests/test_ml_core_reader.py.reference": {
+      "bytes": 5749,
+      "original_path": "tests/test_ml_core_reader.py",
+      "role": "test_reference_not_autorun",
+      "sha256": "95e905e6a601a6e979eee1810ddf66ebcb816b2e7b403c2f2c5e51becb6eb35e",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/pruebas/tests/test_ml_dataset_export.py.reference": {
+      "bytes": 13642,
+      "original_path": "tests/test_ml_dataset_export.py",
+      "role": "test_reference_not_autorun",
+      "sha256": "af8b495e18b4994a425ca364e175eb00e7c9de54247a1afa9160c5376204c927",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/pruebas/tests/test_ml_evaluation.py.reference": {
+      "bytes": 15882,
+      "original_path": "tests/test_ml_evaluation.py",
+      "role": "test_reference_not_autorun",
+      "sha256": "fa5079c81e02932c03478476b6da8f3fef515f2a517f166f91637460d66db765",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/pruebas/tests/test_ml_extraction.py.reference": {
+      "bytes": 8436,
+      "original_path": "tests/test_ml_extraction.py",
+      "role": "test_reference_not_autorun",
+      "sha256": "c604fc17fab755fffffe690931f75b69513f87080367bf35e3b4723e6669bb1e",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/pruebas/tests/test_ml_model_evaluation.py.reference": {
+      "bytes": 15256,
+      "original_path": "tests/test_ml_model_evaluation.py",
+      "role": "test_reference_not_autorun",
+      "sha256": "352ea9b54088554c8b3b63038ce176feb2033233df103cad3ebdd31cd7abaa72",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/pruebas/tests/test_ml_monitoring.py.reference": {
+      "bytes": 17526,
+      "original_path": "tests/test_ml_monitoring.py",
+      "role": "test_reference_not_autorun",
+      "sha256": "81a409865e616b274d546e9ed49781b0050d9b06974a1b0e165c9e2e95e83c13",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/pruebas/tests/test_ml_offline_release.py.reference": {
+      "bytes": 5047,
+      "original_path": "tests/test_ml_offline_release.py",
+      "role": "test_reference_not_autorun",
+      "sha256": "390b93df3ba63ccdd7023d891918a91088ece158f0b68ac26862a2fc3a021233",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/pruebas/tests/test_ml_prospective.py.reference": {
+      "bytes": 12034,
+      "original_path": "tests/test_ml_prospective.py",
+      "role": "test_reference_not_autorun",
+      "sha256": "2ad3f415ecf02d7e2bf5abfc8024482b4f3fd09f126f482e1963a4b678810113",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/pruebas/tests/test_ml_prospective_ledger.py.reference": {
+      "bytes": 8770,
+      "original_path": "tests/test_ml_prospective_ledger.py",
+      "role": "test_reference_not_autorun",
+      "sha256": "4d37b91d7ca26e0072a753871c32eb8a3af8ca6426d6e27294b02e0f175ea440",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/pruebas/tests/test_ml_recommendation.py.reference": {
+      "bytes": 11786,
+      "original_path": "tests/test_ml_recommendation.py",
+      "role": "test_reference_not_autorun",
+      "sha256": "b86b24c1d2b9ef0b7b46e7ce0abadf749750e82e936f7bf27edf3e190534a06f",
+      "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
+    },
+    "integracion/pruebas/tests/test_ml_taxonomy.py.reference": {
+      "bytes": 9962,
+      "original_path": "tests/test_ml_taxonomy.py",
+      "role": "test_reference_not_autorun",
+      "sha256": "b453965e926f29b70ea5c50e778c7ce913a7682c2d12f024981cd69089336400",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/pruebas/tests/test_ml_temporal_dataset.py.reference": {
+      "bytes": 12359,
+      "original_path": "tests/test_ml_temporal_dataset.py",
+      "role": "test_reference_not_autorun",
+      "sha256": "5467de91dfe1d4ec64a14b8d7d2582097dac9b08cafc70067d6df7424cf75a28",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "integracion/pruebas/tests/test_ml_training.py.reference": {
+      "bytes": 10880,
+      "original_path": "tests/test_ml_training.py",
+      "role": "test_reference_not_autorun",
+      "sha256": "1570761648861e5cedf4164a69d44044fbefdd6bbf1efba66b890a7e1aed4839",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+    },
+    "verificar_entrega.py": {
+      "bytes": 3426,
+      "original_path": null,
+      "role": "stdlib_readonly_verifier",
+      "sha256": "ddf0eb8ae2470bf491a7f86af7928e340a68b5953446e488769927bf92f7cda9",
+      "source_revision": null
+    }
+  },
+  "handoff_builder_revision": "d14ded4f55ac3f8bb2246b5d93f574cadeaf5356",
+  "ml_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a",
+  "models_trained": false,
+  "offline_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e",
+  "production_inference_ready": false,
+  "training_archive_included": false,
+  "version": "synkmetrix-full-ml-handoff-v1"
+}

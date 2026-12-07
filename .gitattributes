@@ -1,0 +1,6 @@
+
+# Exact hashes for reviewed integration references, including on Windows clones.
+ml-integration/** -text
+
+# Unified diff context lines intentionally contain a space; preserve patch data verbatim.
+ml-integration/**/*.patch -whitespace

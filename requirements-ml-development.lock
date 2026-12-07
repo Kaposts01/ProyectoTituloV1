@@ -1,0 +1,6 @@
+# Windows AMD64 / CPython 3.14: full pure ML development and lint, no CRM startup.
+-r requirements-offline.lock
+--only-binary=:all:
+SQLAlchemy==2.0.52 --hash=sha256:a593db51b3bae75db17a5738ad5f992244b3a03863f83c28117ee482c6a3f76d
+greenlet==3.5.5 --hash=sha256:7dffc5c859fe6059974df1e37d7923d654a83e2ae18fdd616994270e001115e1
+ruff==0.16.5 --hash=sha256:ddc6385fb2137f616357ca03d6c74f4be987f80fed4008566b754f6032b8546f

@@ -1,5 +1,7 @@
 # CRM de Suscripciones
 
+> **Rama de traspaso ML:** empieza por [ML-HANDOFF.md](ML-HANDOFF.md). Incluye todo el desarrollo para clonar, entrenar en el entorno del socio y revisar integracion. No ejecutar los pasos de inicio/migracion del CRM de mas abajo para validar ML.
+
 CRM interno para consultar y operar datos de suscripciones, clientes y cobros. VirtualPOS Sandbox, Toku y Payku se extraen a staging local; el navegador nunca recibe credenciales ni llama directamente a proveedores.
 
 ## Estado actual

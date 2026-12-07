@@ -1,0 +1,345 @@
+{
+  "base_revision": "924ef9e4f33d0a24d57065d624ea9b1fb3f87753",
+  "targets": {
+    ".env.example": {
+      "base_sha256": "a64157e9688951fd103f9afa41b155bbeea7c3406473a975d16bd7a9ad9bca53",
+      "expected_new": false
+    },
+    "alembic/env.py": {
+      "base_sha256": "d98625c12ab13b506382ec3899ac4091e756ce72ce2a8af67e0be4085fd652cf",
+      "expected_new": false
+    },
+    "app/api/v1/router.py": {
+      "base_sha256": "77dd9d0923f2d3f9f8f0ed94353e2f151a1fcd39936b2fbc6575506a2f4bdc5b",
+      "expected_new": false
+    },
+    "app/api/v1/routes/ml.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/core/config.py": {
+      "base_sha256": "d5ad6cb03ec6fb9fd91e5bf465dbfa324a009391243bbd05a84d192d62dbf34b",
+      "expected_new": false
+    },
+    "app/ml/__init__.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/ml/annotation_contract.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/ml/artifacts.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/ml/batch_contract.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/ml/dataset_export.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/ml/evaluation_metrics.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/ml/evaluation_package.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/ml/evaluation_protocol.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/ml/evaluation_signing.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/ml/export_files.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/ml/export_snapshot.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/ml/extraction.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/ml/extraction_db.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/ml/model_evaluation.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/ml/monitoring.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/ml/offline_release.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/ml/pipelines.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/ml/prospective.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/ml/recommendation.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/ml/taxonomy.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/ml/temporal_dataset.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/ml/training.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/ml/training_limits.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/ml/training_runtime.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/models/ml_artifact.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/models/ml_batch.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/models/ml_prospective.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/models/rejection_annotation.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/services/ml_artifacts.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/services/ml_batches.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/services/ml_core_reader.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/services/ml_permissions.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/services/ml_prospective.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "app/services/rbac.py": {
+      "base_sha256": "7403d77f3939c08ff1e32344bf8ed42849e32a8e50c0a992e2a1e6574b5b56f2",
+      "expected_new": false
+    },
+    "app/services/rejection_annotations.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "docs/planning/ml-offline/GUIA-SOCIO.md": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "frontend/.env.example": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "frontend/src/AppCore.tsx": {
+      "base_sha256": "c1a271a84b1c73994f38dc218616938bfd8d3338a8a98cc144bcfad419bfa994",
+      "expected_new": false
+    },
+    "frontend/src/features/recovery/GeneralRecoveryPage.tsx": {
+      "base_sha256": "7e2f361ff2e80518eaea4c2c5b862bc9ef95b43dbcbab101886cb3a4b84ef049",
+      "expected_new": false
+    },
+    "frontend/src/features/recovery/RecoveryPilot.test.tsx": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "frontend/src/features/recovery/RecoveryPilot.tsx": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "frontend/src/features/recovery/pilotContract.ts": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "frontend/src/features/recovery/recoveryPilot.css": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "requirements-extract.lock": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "requirements-ml.lock": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "requirements-offline.lock": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "scripts/ml/audit_readiness.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "scripts/ml/bootstrap_offline.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "scripts/ml/build_offline_release.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "scripts/ml/check_pipeline_construction.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "scripts/ml/evaluate_models.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "scripts/ml/export_dataset.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "scripts/ml/extract_snapshot.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "scripts/ml/measure_prospective.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "scripts/ml/monitor_rejections.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "scripts/ml/prepare_artifacts.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "scripts/ml/prepare_evaluation.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "scripts/ml/report_results.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "scripts/ml/tests/test_audit_readiness.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "scripts/ml/train_models.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "tests/test_ml_annotation_contract.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "tests/test_ml_annotations.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "tests/test_ml_api.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "tests/test_ml_artifact_registry.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "tests/test_ml_artifacts.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "tests/test_ml_batch_contract.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "tests/test_ml_batches.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "tests/test_ml_core_reader.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "tests/test_ml_dataset_export.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "tests/test_ml_evaluation.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "tests/test_ml_extraction.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "tests/test_ml_model_evaluation.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "tests/test_ml_monitoring.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "tests/test_ml_offline_release.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "tests/test_ml_prospective.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "tests/test_ml_prospective_ledger.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "tests/test_ml_recommendation.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "tests/test_ml_taxonomy.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "tests/test_ml_temporal_dataset.py": {
+      "base_sha256": null,
+      "expected_new": true
+    },
+    "tests/test_ml_training.py": {
+      "base_sha256": null,
+      "expected_new": true
+    }
+  }
+}

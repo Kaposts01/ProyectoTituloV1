@@ -136,9 +136,31 @@ def zip_bytes(payload):
     return stream.getvalue()
 
 
+def from_versioned_tree(root, *, training_zip=None):
+    """A normal single-branch clone is sufficient: no old Git objects or local ZIP required."""
+    from scripts.ml.verify_full_handoff import verify
+
+    tree = root / "ml-integration"
+    verified = verify(tree)
+    manifest = dict(verified, files={name: dict(entry) for name, entry in verified["files"].items()})
+    payload = {name: (tree/name).read_bytes() for name in manifest["files"]}
+    readme = (root/"ML-HANDOFF.md").read_bytes()
+    payload["README.md"] = readme
+    manifest["files"]["README.md"] = {"sha256": digest(readme), "bytes": len(readme), "role": "current_clone_instructions"}
+    if training_zip is not None:
+        if digest(training_zip) != TRAINING_SHA:
+            raise ValueError("ZIP de entrenamiento distinto del verificado")
+        name = "ENTRENAMIENTO/synkmetrix-ml-offline.zip"
+        payload[name] = training_zip
+        manifest["files"][name] = {"sha256": digest(training_zip), "bytes": len(training_zip), "role": "optional_verified_training_archive"}
+    manifest["training_archive_included"] = training_zip is not None
+    manifest["distribution"] = "self-contained-versioned-source"
+    return payload, manifest
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Traspaso completo de desarrollo ML; no aplica ni ejecuta integraciones")
-    parser.add_argument("--training-zip", type=Path, required=True)
+    parser.add_argument("--training-zip", type=Path, help="Opcional: no se necesita para un clon de codigo completo")
     parser.add_argument("--destination", type=Path, required=True)
     args = parser.parse_args(argv)
     destination = args.destination.resolve()
@@ -149,9 +171,7 @@ def main(argv=None):
     repo = Repository(ROOT)
     if repo.git("status", "--porcelain", "--untracked-files=normal").strip():
         raise ValueError("Confirme el codigo del traspaso antes de empaquetar")
-    payload, manifest = assemble(repo, training_zip=args.training_zip.read_bytes(),
-                                 readme=(ROOT/"docs/planning/ml-traspaso/LEEME-SOCIO.md").read_bytes(),
-                                 tools=(ROOT/"scripts/ml/verify_full_handoff.py").read_bytes(), builder=Path(__file__).read_bytes())
+    payload, manifest = from_versioned_tree(ROOT, training_zip=args.training_zip.read_bytes() if args.training_zip else None)
     manifest["handoff_builder_revision"] = repo.git("rev-parse", "HEAD").decode("ascii").strip()
     payload["ENTREGA.json"] = json.dumps(manifest, sort_keys=True, indent=2).encode("utf-8")
     data = zip_bytes(payload)

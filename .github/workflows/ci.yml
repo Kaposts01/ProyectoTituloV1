@@ -6,6 +6,8 @@ on:
 
 jobs:
   backend:
+    # This transfer branch validates pure ML only; do not create/migrate a PostgreSQL service for it.
+    if: github.ref_name != 'codex/ml-traspaso-completo-20261207' && github.head_ref != 'codex/ml-traspaso-completo-20261207'
     runs-on: ubuntu-latest
     services:
       postgres:

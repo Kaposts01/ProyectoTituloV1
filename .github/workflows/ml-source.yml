@@ -1,0 +1,28 @@
+name: ML source (no database or training)
+
+on:
+  push:
+    branches: [codex/ml-traspaso-completo-20261207]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pure-ml:
+    if: github.ref_name == 'codex/ml-traspaso-completo-20261207' || github.head_ref == 'codex/ml-traspaso-completo-20261207'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: |
+            requirements-ml.lock
+            requirements-extract.lock
+            requirements-ml-development.lock
+      - run: python -m pip install --require-hashes -r requirements-ml-development.lock
+      - run: python -m pip check
+      - run: python -m scripts.ml.check_clone --test
+      - run: python -m ruff check app tests alembic scripts

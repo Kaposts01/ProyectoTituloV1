@@ -1,5 +1,7 @@
 # Traspaso completo del desarrollo ML de SynkmetriX
 
+Actualizacion para GitHub (2026-12-07): esta rama ahora es autocontenida. Para clonar e instalar sin ZIP u objetos Git antiguos, empezar por [ML-HANDOFF.md](../../../ML-HANDOFF.md). Este documento conserva el mapa de integracion; los pasos de recepcion del ZIP son solo la distribucion alternativa.
+
 Fecha: 2026-12-07. **Esta es la entrega del desarrollo completo para que lo revises, entrenes con tus datos y adaptes a tu version mas avanzada del CRM.** No es solo el ejecutor de entrenamiento y no reemplaza tu repositorio.
 
 No hay pesos entrenados: desarrollamos la taxonomia, contratos, datasets, evaluacion, pipelines y ejecutor, mas la infraestructura de integracion y pruebas. Los modelos cientificos aun deben entrenarse y validarse con tus datos. Las piezas operativas siguen bajo guardas sinteticas; no se presentan como inferencia real lista para produccion.

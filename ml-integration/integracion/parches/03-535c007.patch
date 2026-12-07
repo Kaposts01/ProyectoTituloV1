@@ -1,0 +1,43 @@
+diff --git a/.env.example b/.env.example
+index a80fcae..a7230a3 100644
+--- a/.env.example
++++ b/.env.example
+@@ -122,6 +122,7 @@ SYNC_TCH_CONSOLIDATE_ONLY_AFTER_LOAD=true
+ # El ETL Core (Toku/Payku/VirtualPOS) corre dentro del sync nocturno tras consolidar (false = solo manual).
+ # Apagado por defecto: se enciende despues de una primera corrida manual y un respaldo de la base.
+ SYNC_CORE_ETL_ENABLED=false
++ML_REJECTIONS_BATCHES_ENABLED=false
+ # SYNC-O-02/05: lectura por ventana de fecha (Toku transacciones; VirtualPOS pagos y clientes) con solape y relectura
+ # completa periodica; si el proveedor ignora el filtro, se lee completo. Apagada por defecto (pendiente DEC-03).
+ SYNC_WINDOWED_READS_ENABLED=false
+diff --git a/alembic/env.py b/alembic/env.py
+index d12552e..abdd501 100644
+--- a/alembic/env.py
++++ b/alembic/env.py
+@@ -52,6 +52,13 @@ from app.models.ml_artifact import (  # noqa: F401
+     MlArtifactEvent,
+     MlArtifactRelease,
+ )
++from app.models.ml_batch import (  # noqa: F401
++    MlBatch,
++    MlBatchEvent,
++    MlBatchItem,
++    MlBatchResult,
++    MlCoreReceipt,
++)
+ from app.models.payku_channel import (  # noqa: F401
+     PaykuClient,
+     PaykuCycle,
+diff --git a/app/core/config.py b/app/core/config.py
+index 95ce660..3ee6410 100644
+--- a/app/core/config.py
++++ b/app/core/config.py
+@@ -96,6 +96,8 @@ class Settings(BaseSettings):
+     sync_tch_consolidate_only_after_load: bool = True
+     # SYNC-O-16: el ETL Core de Toku/Payku/VirtualPOS corre dentro del sync, tras consolidar (False = solo manual).
+     sync_core_etl_enabled: bool = False
++    # ML-10: prepared synthetic batches only; no scheduler/operational ETL hook.
++    ml_rejections_batches_enabled: bool = False
+     # SYNC-O-02/05: lectura por ventana de fecha (Toku transacciones; VirtualPOS pagos y clientes). APAGADA por defecto:
+     # se enciende tras las pruebas de contrato en sandbox (DEC-03). Solape de la ventana y relectura completa periodica.
+     sync_windowed_reads_enabled: bool = False
