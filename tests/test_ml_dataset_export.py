@@ -216,6 +216,38 @@ def test_missing_extra_files_and_forged_manifest_are_rejected(io_root):
             export_files.verify_bundle(io_root, name, secret=SECRET)
 
 
+def test_new_private_file_is_protected_before_content_is_written(tmp_path, monkeypatch):
+    target = tmp_path / "new-private"
+    checked = []
+
+    def protect(path, *, create=False):
+        assert create and path.read_bytes() == b""
+        checked.append(path)
+
+    monkeypatch.setattr(export_files, "_permissions", protect)
+    export_files._write(target, b"synthetic-private")
+    assert target.read_bytes() == b"synthetic-private" and checked == [target]
+    with pytest.raises(FileExistsError):
+        export_files._write(target, b"must-not-replace")
+    assert target.read_bytes() == b"synthetic-private" and checked == [target]
+
+
+@pytest.mark.parametrize("failure", [ValueError("synthetic ACL refusal"), subprocess.TimeoutExpired("synthetic", 1)])
+def test_failed_private_file_protection_leaves_no_file(tmp_path, monkeypatch, failure):
+    target = tmp_path / "not-protected"
+    untouched = tmp_path / "untouched"
+    untouched.write_bytes(b"original")
+
+    def refuse(path, *, create=False):
+        assert create and path.read_bytes() == b""
+        raise failure
+
+    monkeypatch.setattr(export_files, "_permissions", refuse)
+    with pytest.raises(type(failure)):
+        export_files._write(target, b"synthetic-private")
+    assert not target.exists() and untouched.read_bytes() == b"original"
+
+
 def test_native_private_permissions_key_lifecycle_and_export(tmp_path):
     root = tmp_path / "native-private"
     export_files.generate_key(root, "keys/export.key")

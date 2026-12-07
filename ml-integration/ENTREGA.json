@@ -223,11 +223,13 @@
       "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
     },
     "integracion/archivos-nuevos/app/ml/export_files.py": {
-      "bytes": 10049,
+      "bytes": 10540,
+      "delivery_adjustment": "Protect exclusively created empty files before content, including elevated Windows owner; fail closed and clean up on ACL refusal.",
       "original_path": "app/ml/export_files.py",
       "role": "new_source_review_before_copy",
-      "sha256": "828362e29fc4dfd223bc3dd197dc30da23976e072c9a4e76f8f98a79b8782d0c",
-      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+      "sha256": "0574497319f90f3741ad250ad5820fc7a4304ddfcb8efa1fb684bf8b96cc036f",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e",
+      "source_sha256": "828362e29fc4dfd223bc3dd197dc30da23976e072c9a4e76f8f98a79b8782d0c"
     },
     "integracion/archivos-nuevos/app/ml/export_snapshot.py": {
       "bytes": 8847,
@@ -734,11 +736,13 @@
       "source_revision": "f528bab0392bbc89e425f1ce0d0049a93442967a"
     },
     "integracion/pruebas/tests/test_ml_dataset_export.py.reference": {
-      "bytes": 13642,
+      "bytes": 14955,
+      "delivery_adjustment": "Protect exclusively created empty files before content, including elevated Windows owner; fail closed and clean up on ACL refusal.",
       "original_path": "tests/test_ml_dataset_export.py",
       "role": "test_reference_not_autorun",
-      "sha256": "af8b495e18b4994a425ca364e175eb00e7c9de54247a1afa9160c5376204c927",
-      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e"
+      "sha256": "d1a65e878546900cf3241b98149d262995fa75174075397120b7a2a788c50f2c",
+      "source_revision": "79a3b5bad7744eaf60de65fdc67a314f6f29071e",
+      "source_sha256": "af8b495e18b4994a425ca364e175eb00e7c9de54247a1afa9160c5376204c927"
     },
     "integracion/pruebas/tests/test_ml_evaluation.py.reference": {
       "bytes": 15882,

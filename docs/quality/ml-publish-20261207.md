@@ -31,3 +31,13 @@ Revisar SQL, permisos/custodia privada, cobertura temporal y etiquetas con sus d
 ## Publicacion
 
 Publicada exclusivamente en [la rama de traspaso](https://github.com/Kaposts01/ProyectoTituloV1/tree/codex/ml-traspaso-completo-20261207). GitHub y git ls-remote confirmaron el primer checkpoint publicado `949181f3aead42b9a46b577e87fe0a23d9539282`. Master conserva `924ef9e4f33d0a24d57065d624ea9b1fb3f87753`. Los checks remoto pure-ml/frontend iniciaron y backend quedo skipped segun el alcance sin base; su resultado final se consulta en Actions. Este cierre documental agrega un commit posterior sobre la misma rama, sin modificar master.
+
+## Ajuste detectado por GitHub Actions
+
+El primer job ML del checkpoint a906fc2 obtuvo 529/530: fallo la comprobacion nativa de almacenamiento privado de un archivo en Windows Server con token elevado. Se ajusta solo la creacion exclusiva: asignar propietario usuario y DACL usuario/SYSTEM al archivo aun vacio, antes de escribir contenido. Los archivos existentes conservan la verificacion estricta; no se aceptan propietarios alternativos ni permisos amplios. Ante rechazo/timeout ACL se cierra y retira solo ese archivo nuevo. Tres casos de regresion comprueban el orden, la ausencia de datos ante fallo y la prohibicion de reemplazar archivos.
+
+La CI de frontend heredada tambien fallo: 1555/1556 pruebas pasan; `virtualpos-client-ux.integration.test.tsx` espera foco en el h1 pero recibe body, y no llega a generar cobertura. El frontend de esta rama es identico a la base master924ef9e; no se cambian pantallas ni se oculta ese check en una entrega de ML. Su resultado posterior se consulta en Actions.
+
+Una repeticion local con el basetemp anterior encontro permisos de limpieza del directorio de pytest. El ejecutor pasa a asignar un directorio temporal nuevo por invocacion: permite repetir QA sin borrar recursivamente fixtures privados de otro token/corrida y conserva diagnosticos. No se modifican datos, bases ni permisos de directorios ajenos a las pruebas.
+
+Validacion del ajuste: 533 pruebas puras pasan en 64,20 segundos en directorio nuevo (un warning de cache pytest local, sin errores funcionales); Ruff pasa. Inventario y fuente ejecutable permanecen sincronizados. Se publica el ajuste sobre la misma rama para comprobarlo en Windows Server CI.

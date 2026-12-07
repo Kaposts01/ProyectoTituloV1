@@ -26,18 +26,19 @@ _ACL = r"""
 $ErrorActionPreference = 'Stop'
 $path = $env:SYNKMETRIX_PRIVATE_PATH
 $sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
+$isDirectory = [System.IO.Directory]::Exists($path)
 if ($env:SYNKMETRIX_PRIVATE_CREATE -eq '1') {
-    $acl = [System.Security.AccessControl.DirectorySecurity]::new()
+    $acl = if ($isDirectory) { [System.Security.AccessControl.DirectorySecurity]::new() } else { [System.Security.AccessControl.FileSecurity]::new() }
+    $inheritance = if ($isDirectory) { 'ContainerInherit, ObjectInherit' } else { 'None' }
     $acl.SetOwner($sid)
     $acl.SetAccessRuleProtection($true, $false)
     foreach ($identity in @($sid, [System.Security.Principal.SecurityIdentifier]::new('S-1-5-18'))) {
         $rule = [System.Security.AccessControl.FileSystemAccessRule]::new(
-            $identity, 'FullControl', 'ContainerInherit, ObjectInherit', 'None', 'Allow')
+            $identity, 'FullControl', $inheritance, 'None', 'Allow')
         $acl.AddAccessRule($rule)
     }
-    [System.IO.Directory]::SetAccessControl($path, $acl)
+    if ($isDirectory) { [System.IO.Directory]::SetAccessControl($path, $acl) } else { [System.IO.File]::SetAccessControl($path, $acl) }
 }
-$isDirectory = [System.IO.Directory]::Exists($path)
 $acl = if ($isDirectory) { [System.IO.Directory]::GetAccessControl($path) } else { [System.IO.File]::GetAccessControl($path) }
 if ($acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value -ne $sid.Value) { exit 2 }
 if ($isDirectory -and !$acl.AreAccessRulesProtected) { exit 3 }
@@ -114,10 +115,13 @@ def _write(path: Path, data: bytes) -> None:
     descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     try:
         with os.fdopen(descriptor, "wb") as stream:
+            # Elevated Windows tokens may assign Administrators as owner. Protect only
+            # this exclusively created empty file before writing any private content.
+            _permissions(path, create=True)
             stream.write(data)
             stream.flush()
             os.fsync(stream.fileno())
-    except OSError:
+    except (OSError, ValueError, subprocess.SubprocessError):
         path.unlink()
         raise
 

@@ -5,6 +5,7 @@ import ast
 import subprocess
 import sys
 from pathlib import Path
+from uuid import uuid4
 
 from scripts.ml.verify_full_handoff import verify
 
@@ -48,8 +49,11 @@ def main(argv=None):
     print(f"Entrega clonable verificada: {count} fuentes ejecutables; sin consulta a bases")
     if args.test:
         (ROOT/".local").mkdir(exist_ok=True)
+        # Keep each run separate: private ACL fixtures from another token/run must
+        # not require recursively removing a prior protected directory to start QA.
+        temporary = f"--basetemp=.local/pytest-clone-{uuid4().hex}"
         return subprocess.run([sys.executable, "-m", "pytest", *PURE_TESTS, "--noconftest",
-                               "--basetemp=.local/pytest-clone", "-q"], cwd=ROOT, check=False).returncode
+                               temporary, "-q"], cwd=ROOT, check=False).returncode
     return 0
 
 
