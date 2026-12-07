@@ -1382,3 +1382,6 @@ Registro cronológico migrado sin cambios de fondo desde la versión anterior de
 
 
 ML-OFFLINE-01 (2026-12-07): Entrega local preparada; lectura SQL/entrenamiento real por socio pendientes. [Guia](planning/ml-offline/GUIA-SOCIO.md) y [evidencia](quality/ml-offline-20261207.md): rama codex/ml-offline-20261207 desde master924ef9e, codigo fuente del ZIP79a3b5b. Archivo offline de72 entradas mas manifiesto y20wheels con hashes; bootstrap Git local/instalacion sin internet/pip check pasan. Extractor con SQL fijo en copia/rol readonly, transaccion repeatable-read+rollback, sin glosas crudas o PII; candidatos HMAC y revision humana ML04 previa a dataset.365 pruebas puras en fuente y357 incluidas desde ZIP/entorno nuevo pasan; Ruff completo/10bloquesPS/ACL pasan. Sin base consultada, migraciones, modelos ajustados/cargados, skills o push. Privacidad/etiquetas/primer rechazo/vinculos/conciliacion/cobertura reales revisa el socio; no se certifica entrenamiento o produccion.
+
+
+ML-HANDOFF-01 (2026-12-07): En curso. Traspaso completo de desarrollo ML01/15 mas extractor/offline, con overlays, parches, referencias de esquema y guia para adaptar al sistema avanzado del socio. Solo entrega local, sin montaje activo, DB, entrenamiento, skills o push.
