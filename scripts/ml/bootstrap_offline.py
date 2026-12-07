@@ -45,9 +45,13 @@ def main(argv=None):
     args = parser.parse_args(argv)
     verify(ROOT)
     if args.init_git:
+        if (ROOT/".git").exists():
+            raise ValueError("La entrega ya tiene Git; no reinitializar un historial existente")
         result = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=ROOT, capture_output=True)
-        if result.returncode == 0:
-            raise ValueError("Use una carpeta nueva fuera de cualquier repositorio Git")
+        if result.returncode == 0 and Path(result.stdout.decode("utf-8").strip()).resolve() == ROOT.resolve():
+            raise ValueError("No inicializar sobre un repositorio existente")
+        # A home directory may itself be tracked. Exact release inventory above ensures
+        # this is a new package, then git init creates its own nested repository only.
         subprocess.run(["git", "init", "--initial-branch=offline"], cwd=ROOT, check=True, capture_output=True)
         subprocess.run(["git", "config", "core.autocrlf", "false"], cwd=ROOT, check=True)
         subprocess.run(["git", "add", "--", *sorted(verify(ROOT)["files"]), "RELEASE.json"], cwd=ROOT, check=True)

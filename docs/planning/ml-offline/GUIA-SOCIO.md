@@ -19,7 +19,7 @@ Get-FileHash -Algorithm SHA256 .\synkmetrix-ml-offline.zip
 Get-Content .\synkmetrix-ml-offline.sha256
 ```
 
-Extrae con el explorador en una carpeta NUEVA fuera de cualquier repositorio existente, entra en ella y ejecuta:
+Extrae con el explorador en una carpeta NUEVA fuera de la carpeta del CRM, entra en ella y ejecuta:
 
 ```powershell
 py -3.14 .\scripts\ml\bootstrap_offline.py
@@ -36,7 +36,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Dependencias incompatibles.' }
 if ($LASTEXITCODE -ne 0) { throw 'Conserva el error saneado antes de seguir.' }
 ```
 
-Bootstrap solo verifica archivos y crea un Git LOCAL sin remoto para registrar procedencia/limpieza que exigen los CLI. No hace fetch/push, instala dependencias, lee bases o entrena. No requiere tus datos de identidad Git y no altera tu Git global. La revision local obtenida puede diferir entre equipos; RELEASE.json conserva ademas el commit fuente de la entrega y los hashes de codigo/wheels.
+Bootstrap solo verifica archivos y crea un Git LOCAL sin remoto para registrar procedencia/limpieza que exigen los CLI. No hace fetch/push, instala dependencias, lee bases o entrena. No requiere tus datos de identidad Git y no altera tu Git global. Si la carpeta padre ya pertenece a otro repositorio (por ejemplo, el directorio de usuario), crea un repositorio propio solo dentro de la entrega verificada; rechaza reinicializar un .git ya presente. La revision local obtenida puede diferir entre equipos; RELEASE.json conserva ademas el commit fuente de la entrega y los hashes de codigo/wheels.
 
 La suite incluida es pura: pruebas de modelos con dobles inertes, no fit/predict de estimadores reales. `--noconftest` evita cualquier inicializador del CRM. No ejecutar una suite del CRM sobre una base con datos para validar esta entrega.
 

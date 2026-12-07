@@ -86,3 +86,29 @@ def test_private_runtime_directories_do_not_become_release_inputs(tmp_path):
     (tmp_path/"package/extra.py").write_text("unexpected", encoding="utf-8")
     with pytest.raises(ValueError, match="Inventario"):
         verify(tmp_path/"package")
+
+
+def test_bootstrap_initializes_only_new_package_when_parent_is_already_tracked(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from scripts.ml import bootstrap_offline
+
+    source, wheels = release_fixture(tmp_path)
+    data, _ = archive(source, wheels, source_revision="a"*40)
+    package = tmp_path/"package"
+    with zipfile.ZipFile(io.BytesIO(data)) as zipped:
+        zipped.extractall(package)
+    monkeypatch.setattr(bootstrap_offline, "ROOT", package)
+    calls = []
+
+    def run(command, **kwargs):
+        calls.append((command, kwargs["cwd"]))
+        return SimpleNamespace(returncode=0, stdout=str(tmp_path).encode("utf-8"))
+
+    monkeypatch.setattr(bootstrap_offline.subprocess, "run", run)
+    assert bootstrap_offline.main(["--init-git"]) == 0
+    assert all(cwd == package for _, cwd in calls)
+    assert any(command[:2] == ["git", "init"] for command, _ in calls)
+    (package/".git").mkdir()
+    with pytest.raises(ValueError, match="ya tiene Git"):
+        bootstrap_offline.main(["--init-git"])
