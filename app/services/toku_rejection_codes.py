@@ -1,12 +1,10 @@
 """Catálogo de códigos de rechazo de Toku y normalización de las glosas del procesador.
 
-Fuente del catálogo: hoja «Códigos de Error Toku» del reporte «Intentos de pago» del Backoffice de
-Toku (24 códigos de detalle; sin datos personales). El `response_code` de la API tiene el formato
-`GRAVEDAD(2) + FUENTE(3) + DETALLE(4)` (p. ej. `TEPSP1008`); el catálogo se indexa por el DETALLE.
-
-Huecos conocidos (no se inventan): las reglas de negocio DEC-16 a DEC-25 usan los detalles 1051, 2043
-y 2044, que NO están en la hoja oficial. Mientras Toku no entregue su texto, `lookup_toku_code`
-devuelve `None` para ellos y la presentación cae al texto crudo del procesador.
+Base histórica: 24 detalles de la hoja «Códigos de Error Toku» del reporte «Intentos de pago».
+Suplemento público revisado 2026-12-07: 1051, 2043 y 2044, publicados en
+https://docs.trytoku.com/reference/codigos-de-pago-rechazado . Esta lista de 27 no es
+exhaustiva para todos los productos/paises. Procedencia por entrada: rejection_trace.
+El formato largo conserva gravedad, fuente y detalle; no confundirlo con un ISO.
 
 La «glosa» (`original_response_message`) es el texto libre del procesador. Suele traer un número ISO
 8583 entre corchetes (`[51]`, `[05]`, `[9G]`) y, en los reintentos, fecha y hora incrustadas
@@ -40,7 +38,7 @@ TOKU_REJECTION_CODES: dict[str, TokuRejectionCode] = dict(
         _c("1007", "PE", "Verificación fallida", "La verificación de la cuenta falló."),
         _c("1008", "TE", "Tarjeta rechazada", "La tarjeta del cliente fue rechazada, debe comunicarse con el banco para solucionarlo."),
         _c("1010", "PE", "Tarjeta expirada", "La tarjeta del cliente está expirada, debe comunicarse con el banco para solucionarlo."),
-        _c("1011", "PE", "Tarjeta rechazada", "Esta tarjeta ha sido identificada como robada."),
+        _c("1011", "PE", "Tarjeta rechazada", "Rechazo informado sin causa especifica en el catalogo publico actual."),
         _c("1017", "PE", "Tarjeta inválida", "Esta tarjeta es inválida."),
         _c("1019", "PE", "Tarjeta bloqueada", "Esta tarjeta ha sido identificada como bloqueada."),
         _c("1059", "TE", "Cuenta temporalmente bloqueada", "La cuenta del cliente se encuentra temporalmente bloqueada."),
@@ -51,13 +49,17 @@ TOKU_REJECTION_CODES: dict[str, TokuRejectionCode] = dict(
         _c("2008", "TE", "Error al procesar", "Error de procesamiento con el medio de pago."),
         _c("2009", "TE", "Error de validación", "Ocurrió un error de validación de parámetros."),
         _c("2028", "TE", "Transacción rechazada", "El banco ha rechazado la transacción."),
-        _c("2035", "TE", "Transacción rechazada", "Este tipo de transacción no está soportada."),
+        _c("2035", "TE", "Transacción rechazada", "Rechazo informado sin acreditar un instrumento no soportado."),
         _c("2063", "PE", "Tarjeta expirada", "La tarjeta está expirada por lo que no se volverá a intentar con esa."),
         _c("2070", "TE", "Excede límite de reintentos", "Se excedió el límite de reintentos de rechazo en el mes."),
         _c("2106", "PE", "Transacción rechazada", "El banco emisor es desconocido."),
         _c("4007", "TE", "Error general de Klap", "Error general adquirente."),
         _c("5408", "TE", "Error al procesar", "Hay un problema con el procesador de pago externo."),
         _c("9999", "UE", "Problema inesperado", "Problema inesperado"),
+        # Public supplement, not entries from the historical 24-row sheet.
+        _c("1051", "PE", "Tarjeta bloqueada por primer uso o condición especial", "Requiere resolver la condicion indicada por el banco."),
+        _c("2043", "PE", "Tarjeta restringida por lista de bloqueo", "El proveedor informa una restriccion; no acredita fraude personal."),
+        _c("2044", "PE", "Tarjeta expirada", "El proveedor informa vencimiento del instrumento."),
     ]
 )
 
