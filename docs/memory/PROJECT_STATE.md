@@ -1,5 +1,7 @@
 # Estado del Proyecto
 
+ML-OFFLINE-01 (2026-12-07): Implementacion de entrega offline en curso sobre master924ef9e, sin migraciones. Contratos puros ML02/08 y ejecutor15 copiados selectivamente, extractor con SQL fijo/lectura explicita/rol sin escrituras/candidatos HMAC/revision humana; empaquetador allowlist y locks de19wheels. 357 pruebas puras mas7 del empaquetador pasan; no se conecto ninguna base ni se ajusto/cargo un modelo. Instalacion/validacion del ZIP final pendientes en este checkpoint. Sin skills, push o activacion; fuentehistorica/etiquetas/conciliacion reales deben validarse con el socio.
+
 Fecha de actualizacion: 2026-11-09.
 
 > El plan, los sprints, el backlog y el estado de cada tarea viven en [docs/tasks.md](../tasks.md), la fuente única. Este archivo describe el estado técnico y las decisiones del sistema. Las secciones fechadas más abajo (2026-10-21 a 2026-10-28) son registro histórico: donde contradigan este resumen, prevalece este resumen.
