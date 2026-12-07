@@ -1,0 +1,26 @@
+[
+  {
+    "patch": "01-910873c.patch",
+    "applies_to_reference_after_previous": true
+  },
+  {
+    "patch": "02-a63ea99.patch",
+    "applies_to_reference_after_previous": true
+  },
+  {
+    "patch": "03-535c007.patch",
+    "applies_to_reference_after_previous": true
+  },
+  {
+    "patch": "04-120849c.patch",
+    "applies_to_reference_after_previous": true
+  },
+  {
+    "patch": "05-6619114.patch",
+    "applies_to_reference_after_previous": true
+  },
+  {
+    "patch": "06-3008900.patch",
+    "applies_to_reference_after_previous": true
+  }
+]

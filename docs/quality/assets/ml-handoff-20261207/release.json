@@ -1,0 +1,11 @@
+{
+  "zip_name": "synkmetrix-ml-desarrollo-completo-20261207.zip",
+  "zip_sha256": "8bd961c66db47f7b10be098fd298175496fb06dfeacbb185fdfc31e89d39c24e",
+  "zip_bytes": 65866796,
+  "files": 119,
+  "source_ml": "f528bab0392bbc89e425f1ce0d0049a93442967a",
+  "source_offline": "79a3b5bad7744eaf60de65fdc67a314f6f29071e",
+  "baseline": "924ef9e4f33d0a24d57065d624ea9b1fb3f87753",
+  "builder": "d14ded4f55ac3f8bb2246b5d93f574cadeaf5356",
+  "training_sha256": "050577e2abb7536e3be3ffc9612c9f02e522e85557d264179fe361e7e8361de8"
+}
