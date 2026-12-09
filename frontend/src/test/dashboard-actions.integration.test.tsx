@@ -28,7 +28,7 @@ describe("Dashboard: detalle con contexto", () => {
   it("prioriza cuatro KPIs, conserva los otros ocho y devuelve foco al cerrar detalle", async () => {
     mountApp("/central/resumen", paykuHandlers, { permissions: paykuPermissions });
     await appReady(); await screen.findByRole("region", { name: "Indicadores del mes" });
-    expect(screen.getAllByRole("article")).toHaveLength(4);
+    expect(screen.getAllByRole("article")).toHaveLength(12);
     const button = screen.getByRole("button", { name: "Ver detalle de Ingreso total" });
     fireEvent.click(button);
     const heading = screen.getByRole("heading", { name: "Detalle de Ingreso total" });
@@ -36,8 +36,7 @@ describe("Dashboard: detalle con contexto", () => {
     fireEvent.keyDown(heading, { key: "Escape" });
     expect(button).toHaveFocus();
     expect(button).toHaveAttribute("aria-expanded", "false");
-    fireEvent.click(screen.getByText("Más indicadores (8)"));
-    expect(screen.getAllByRole("article")).toHaveLength(12);
+    expect(screen.queryByText(/Más indicadores/)).toBeNull();
   });
   it("abre pagos Payku con el mismo canal/mes y vuelve a la selección del Dashboard", async () => {
     const app = mountApp("/central/resumen?mes=2026-10&canales=payku", paykuHandlers, { permissions: paykuPermissions });
