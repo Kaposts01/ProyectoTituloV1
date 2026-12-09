@@ -1,5 +1,7 @@
 # Estado del Proyecto
 
+TRC-RJ-01 (2026-12-07): [Catalogos/glosas trazables](../integrations/rejection-provenance.md) implementados en rama local independiente desde main170078a. Capa pura versionada separa entrada original, normalizacion, catalogo y procedencia; no se conecta aun a endpoints/persistencia. Toku27 detalles (24 historicos +3 publicos), Payku separa mensaje/numero/estado de suscripcion y TCH conserva origen derivado/desconocido sin homologacion bancaria. 77 pruebas puras y Ruff pasan; sin PR62 modificado, bases, entrenamiento, datos reales, skills o publicacion. Adaptadores de extraccion e integracion operativa pendientes.
+
 Fecha de actualizacion: 2026-11-09.
 
 > El plan, los sprints, el backlog y el estado de cada tarea viven en [docs/tasks.md](../tasks.md), la fuente única. Este archivo describe el estado técnico y las decisiones del sistema. Las secciones fechadas más abajo (2026-10-21 a 2026-10-28) son registro histórico: donde contradigan este resumen, prevalece este resumen.
