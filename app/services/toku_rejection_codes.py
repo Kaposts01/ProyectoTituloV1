@@ -30,6 +30,9 @@ def _c(detail: str, severity: str, message: str, description: str) -> tuple[str,
     return detail, TokuRejectionCode(detail, severity, message, description)
 
 
+# Detalles que vienen del catálogo público y no de la hoja histórica (procedencia en rejection_trace).
+TOKU_PUBLIC_SUPPLEMENT_CODES: frozenset[str] = frozenset({"1051", "2043", "2044"})
+
 TOKU_REJECTION_CODES: dict[str, TokuRejectionCode] = dict(
     [
         _c("0000", "SU", "Transacción exitosa", "La transacción se ha completado exitosamente."),
@@ -38,7 +41,7 @@ TOKU_REJECTION_CODES: dict[str, TokuRejectionCode] = dict(
         _c("1007", "PE", "Verificación fallida", "La verificación de la cuenta falló."),
         _c("1008", "TE", "Tarjeta rechazada", "La tarjeta del cliente fue rechazada, debe comunicarse con el banco para solucionarlo."),
         _c("1010", "PE", "Tarjeta expirada", "La tarjeta del cliente está expirada, debe comunicarse con el banco para solucionarlo."),
-        _c("1011", "PE", "Tarjeta rechazada", "Rechazo informado sin causa especifica en el catalogo publico actual."),
+        _c("1011", "PE", "Tarjeta rechazada", "Rechazo informado sin causa específica en el catálogo público actual."),
         _c("1017", "PE", "Tarjeta inválida", "Esta tarjeta es inválida."),
         _c("1019", "PE", "Tarjeta bloqueada", "Esta tarjeta ha sido identificada como bloqueada."),
         _c("1059", "TE", "Cuenta temporalmente bloqueada", "La cuenta del cliente se encuentra temporalmente bloqueada."),
@@ -57,8 +60,8 @@ TOKU_REJECTION_CODES: dict[str, TokuRejectionCode] = dict(
         _c("5408", "TE", "Error al procesar", "Hay un problema con el procesador de pago externo."),
         _c("9999", "UE", "Problema inesperado", "Problema inesperado"),
         # Public supplement, not entries from the historical 24-row sheet.
-        _c("1051", "PE", "Tarjeta bloqueada por primer uso o condición especial", "Requiere resolver la condicion indicada por el banco."),
-        _c("2043", "PE", "Tarjeta restringida por lista de bloqueo", "El proveedor informa una restriccion; no acredita fraude personal."),
+        _c("1051", "PE", "Tarjeta bloqueada por primer uso o condición especial", "Requiere resolver la condición indicada por el banco."),
+        _c("2043", "PE", "Tarjeta restringida por lista de bloqueo", "El proveedor informa una restricción; no acredita fraude personal."),
         _c("2044", "PE", "Tarjeta expirada", "El proveedor informa vencimiento del instrumento."),
     ]
 )
