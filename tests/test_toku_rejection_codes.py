@@ -9,15 +9,15 @@ from app.services.toku_rejection_codes import (
     parse_toku_response_code,
 )
 
-OFFICIAL_CODES = {
+HISTORICAL_REPORT_CODES = {
     "0000", "1001", "1002", "1007", "1008", "1010", "1011", "1017", "1019", "1059", "1062", "1073",
     "2005", "2006", "2008", "2009", "2028", "2035", "2063", "2070", "2106", "4007", "5408", "9999",
 }
 
 
-def test_catalog_has_the_24_official_codes_with_severity_and_message() -> None:
-    assert set(TOKU_REJECTION_CODES) == OFFICIAL_CODES
-    assert len(TOKU_REJECTION_CODES) == 24
+def test_catalog_preserves_historical_sheet_and_documented_supplement() -> None:
+    assert set(TOKU_REJECTION_CODES) == HISTORICAL_REPORT_CODES | {"1051", "2043", "2044"}
+    assert len(TOKU_REJECTION_CODES) == 27
     for entry in TOKU_REJECTION_CODES.values():
         assert entry.severity in {"SU", "TE", "PE", "UE"}
         assert entry.message
@@ -46,11 +46,10 @@ def test_lookup_accepts_long_or_short_code_and_returns_none_if_unknown() -> None
     assert lookup_toku_code("") is None
 
 
-def test_codes_used_by_business_rules_but_missing_from_official_sheet_are_not_invented() -> None:
-    # DEC-16 a DEC-25 usan 1051, 2043 y 2044, pero no están en la hoja oficial de 24 códigos.
+def test_public_codes_previously_missing_from_historical_sheet_have_documented_severity() -> None:
     for code in ("1051", "2043", "2044"):
-        assert code not in TOKU_REJECTION_CODES
-        assert lookup_toku_code(f"PEPSP{code}") is None
+        assert code not in HISTORICAL_REPORT_CODES
+        assert lookup_toku_code(f"PEPSP{code}").severity == "PE"
 
 
 @pytest.mark.parametrize(

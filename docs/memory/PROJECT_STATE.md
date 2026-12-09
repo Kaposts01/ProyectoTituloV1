@@ -1,5 +1,12 @@
 # Estado del Proyecto
 
+## ML de rechazos (2026-12-09)
+
+- **Rama local `feat/ml-integracion-privacidad`** (desde `main` `170078a`, sin push): trae en orden el PR #62 (taxonomía P1) y el PR #63 (catálogos trazables) y encima: un catálogo por canal como fuente única (ML-CAT-01), la vista `ml_export.rejection_events` con su rol de solo lectura (ML-PRIV-01, migración `20261209_0086` solo preparada) y el lector del dataset por esa vista (ML-PRIV-02). Detalle en [tasks.md §4.17](../tasks.md) y [plan de integración](../planning/ml-rechazos-plan-integracion.md).
+- **Nada activo en producción:** sin endpoints, pantallas ni modelos. El único cambio visible es el de los textos de Toku 1051/2043/2044 que trae el #63 (ficha aparte).
+- **Privacidad:** el modelo solo podrá leer la vista (ids seudónimos con HMAC, glosa como HMAC, fechas al día, monto por tramos). Ver [ml-export-privacidad.md](../integrations/ml-export-privacidad.md).
+- **Pendiente de la rama de traspaso de cabarca:** migraciones que chocan, `scope_client_attributes` duplicado, permisos `ml.*` heredados por admin y CI sin backend (ML-INT-01 a 04).
+
 Fecha de actualizacion: 2026-11-09.
 
 > El plan, los sprints, el backlog y el estado de cada tarea viven en [docs/tasks.md](../tasks.md), la fuente única. Este archivo describe el estado técnico y las decisiones del sistema. Las secciones fechadas más abajo (2026-10-21 a 2026-10-28) son registro histórico: donde contradigan este resumen, prevalece este resumen.

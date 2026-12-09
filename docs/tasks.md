@@ -1042,6 +1042,23 @@ Direccion propuesta: operativa, sobria y de densidad util; reutilizar identidad,
 
 | UXG-FIX-01 | Corregir los ocho hallazgos del diagnostico | Completada (2026-11-20) | Solicitud expresa de resolver F01-F08: Socios, Suscripciones y Cobros/Pagos. 78 pruebas frontend, 65 Python, Ruff, lint/build, Chrome y lecturas autenticadas QA pasan. Tres hipotesis requieren usuarios; UXG-03 a UXG-06 no se ejecutan automaticamente. [Evidencia](quality/uxg-fix-2026-11-20.md). Solo local, sin skills ni push. |
 
+### 4.17 ML de rechazos: integración por partes (2026-12-09)
+
+Origen: rama de traspaso de cabarca `codex/ml-traspaso-completo-20261207` (revisión del 07/12 en `00-Sistema-Agentico/pedidos/2026-12-07_crm_rama_ml_cabarca`). Se integra por PR chicos, en este orden, sin activar nada en producción. Plan y riesgos: [planning/ml-rechazos-plan-integracion.md](planning/ml-rechazos-plan-integracion.md).
+
+| ID | Tarea | Estado | Criterio de aceptación |
+| --- | --- | --- | --- |
+| ML-P1-01 | Taxonomía P1 por reglas (`app/ml/taxonomy.py`), PR #62 | En revisión (borrador, CI verde; publicado en GitHub) | Pura, sin I/O ni dependencias de entrenamiento. Se integra primero. |
+| TRC-RJ-01 | Catálogos y glosas trazables (`app/services/rejection_trace.py`), PR #63 | En revisión (borrador, CI verde; publicado en GitHub, sin merge) | [Contrato](integrations/rejection-provenance.md). Rebase sobre `main` después de #62 y CI completo otra vez. Cambia lo que se ve en pantalla para Toku 1051/2043/2044 (ficha de textos). |
+| ML-CAT-01 | Un catálogo por canal como fuente única; P1 solo agrega la categoría | Hecha en rama local `feat/ml-integracion-privacidad` | La gravedad Toku sale del catálogo; capa Payku por estado de suscripción; `tests/test_ml_catalog_parity.py` falla si un código del catálogo no tiene regla P1 o al revés, o si la procedencia se desfasa. |
+| ML-PRIV-01 | Vista `ml_export.rejection_events` y rol `ml_export_reader` (migración `20261209_0086`) | Hecha en rama local; migración solo preparada | [Diseño](integrations/ml-export-privacidad.md). El rol lee solo la vista (prueba con Postgres desechable). Aplicarla en `crm` requiere ficha y confirmación en el chat. |
+| ML-PRIV-02 | Lector del dataset por la vista (`app/ml/export_reader.py`, `scripts/ml/ml_export.py`) | Hecha en rama local | URL configurable (`ML_EXPORT_DATABASE_URL`); se niega a leer si el rol ve alguna tabla base o la clave. Reemplaza al extractor de la rama de traspaso (que leía tablas con host/puerto fijos y dejaba fuera Toku, Payku y TCH). |
+| ML-INT-01 | Migraciones de la rama de traspaso (0082–0085) reescritas como 0087+ sobre nuestra cadena | Pendiente | Cadena lineal desde `20261209_0086`; sin tocar migraciones históricas. |
+| ML-INT-02 | `scope_client_attributes` duplicado en la rama de traspaso | Pendiente | Usar la `20261118_0083` existente; borrar la copia. |
+| ML-INT-03 | Permisos `ml.*`: sembrarlos sin heredarlos a admin | Pendiente | Admin no recibe `ml.*` por `seed_permissions`; asignación explícita por rol, con prueba. |
+| ML-INT-04 | CI: quitar el salto del job backend para la rama de traspaso | Pendiente | Ningún PR hacia `main` sale verde sin backend. |
+| ML-INT-05 | Entrenamiento P1/P2 fuera del CRM con la exportación privada (d279) | Pendiente (decisión del usuario) | Solo después de aplicar ML-PRIV-01 con ficha; el modelo se integra si mejora a las reglas. |
+
 ## 5. Bloqueos y decisiones abiertas
 
 Las referencias de la primera columna son propias de esta sección (familia DEC); el ID de la tarea afectada va en la prosa.
@@ -1379,3 +1396,4 @@ Registro cronológico migrado sin cambios de fondo desde la versión anterior de
 - Prueba de recuperación read-only: cinco muestras representativas de suscripciones canceladas sin cargos locales (dos VP1 y tres VP2, entre registros tempranos, recientes y con mayor cantidad de pagos) devolvieron `E-047` en `GET /v3/suscription/{id}/charges`: el plan asociado ya no existe para el proveedor. No es posible recuperar esos cargos por la ruta disponible; se requiere exportación histórica o soporte de VirtualPOS para reconstruirlos.
 - Cobertura por RUT y estado del lote sin cargos: al cruzar exclusivamente las 2.760 suscripciones sin `Charge` local por `plataforma + social_id` contra al menos un `Payment` `pagado`, 1.743 de 1.886 `CANCELADA` tienen pagos (92,4%); 319 de 872 `SUSCRIPCION_FALLIDA`; y ninguna de las 2 `SUSCRIBIENDO`. Este cruce prueba actividad de pago del cliente, pero no asigna un pago a una suscripción concreta cuando el RUT tiene varias.
 - Ambigüedad por RUT del lote sin cargos: 819 de 2.760 suscripciones (29,7%) pertenecen a un RUT con más de una suscripción dentro de la misma plataforma. Solo 89 de 1.886 `CANCELADA` están en ese caso (4,7%); la mayor concentración corresponde a `SUSCRIPCION_FALLIDA` (730 de 872).
+

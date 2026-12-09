@@ -1,6 +1,7 @@
 """Clasificación de los mensajes de rechazo de Payku (`gateway_response.message`).
 
-Payku no entrega códigos, solo texto. Fuente: docs/integrations/payku/resources/errors.md §4 (siete
+La documentación publica enumera mensajes; el proyecto también registró códigos
+numéricos sin glosa homologada (ver payku_gateway_rejection). Fuente: docs/integrations/payku/resources/errors.md §4 (siete
 mensajes de rechazo y uno de éxito). El texto crudo se guarda siempre; la categoría es solo para
 agrupar y presentar. Un mensaje que no esté aquí no tiene categoría y se muestra tal cual.
 """

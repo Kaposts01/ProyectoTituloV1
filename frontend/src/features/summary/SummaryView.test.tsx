@@ -53,11 +53,7 @@ const KPI_LABELS = ["Ingreso total", "Acumulado del año", "Socios totales", "Ac
 
 /** Tarjeta de KPI por su rótulo. */
 function card(label: string): HTMLElement {
-  let found = screen.getAllByRole("article").find((el) => el.querySelector(".metric-label")?.textContent === label);
-  if (!found && document.querySelector(".summary-more-indicators:not([open])")) {
-    fireEvent.click(document.querySelector(".summary-more-indicators summary")!);
-    found = screen.getAllByRole("article").find((el) => el.querySelector(".metric-label")?.textContent === label);
-  }
+  const found = screen.getAllByRole("article").find((el) => el.querySelector(".metric-label")?.textContent === label);
   if (!found) throw new Error(`Sin tarjeta «${label}»`);
   return found;
 }
@@ -343,13 +339,15 @@ describe("Resumen unificado: estados", () => {
     expect(screen.queryByText("Actualización de datos")).toBeNull();
   });
 
-  it("mantiene los avisos antes de los indicadores secundarios, incluso al desplegarlos", async () => {
+  it("muestra las 12 tarjetas en una sola rejilla, sin desplegable, con los avisos justo debajo", async () => {
     installFetch(() => ({ body: rawSummary() }));
     render(<SummaryView />);
     await ready();
+    expect(screen.queryByText(/Más indicadores/)).toBeNull();
+    const grid = document.querySelector(".summary-indicators .summary-kpi-grid")!;
+    expect(Array.from(grid.querySelectorAll(".metric-label"), (el) => el.textContent)).toEqual(KPI_LABELS);
     const review = screen.getByRole("region", { name: /Qué revisar/ });
-    fireEvent.click(screen.getByText("Más indicadores (8)"));
-    expect(review.compareDocumentPosition(card("Activaciones")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(card("ARPU").compareDocumentPosition(review) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const trigger = within(review).getByRole("button", { name: "Revisar no cobrado" });
     fireEvent.click(trigger);
     expect(screen.getByRole("heading", { name: "Detalle de No cobrado" })).toHaveFocus();
