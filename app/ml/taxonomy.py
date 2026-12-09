@@ -138,41 +138,44 @@ _VP = {
     "-2122": _rule("SECURITY", "acquirer_security_signal"),
 }
 
-_TOKU = {
-    "0000": _rule(None, "success"),
-    "1001": _rule("FUNDS", "insufficient_funds", "temporary"),
-    "1002": _rule("BLOCKED", "account_closed", "permanent", Restriction.ACCOUNT_CLOSED),
-    "1007": _rule("SECURITY", "verification_failed", "permanent"),
-    "1008": _rule(None, "generic_rejection", "temporary"),
-    "1010": _rule("EXPIRED", "card_expired", "permanent"),
-    "1011": _rule(None, "generic_rejection", "permanent", Restriction.SECURITY_REVIEW),
-    "1017": _rule("INVALID", "instrument_invalid", "permanent"),
-    "1019": _rule("BLOCKED", "instrument_blocked", "permanent"),
-    "1059": _rule("BLOCKED", "account_temporarily_blocked", "temporary"),
-    "1062": _rule("INVALID", "expiration_date_invalid", "temporary"),
-    "1073": _rule("BLOCKED", "instrument_temporarily_blocked", "temporary"),
-    "2005": _rule("BLOCKED", "mandate_removed", "permanent", Restriction.MANDATE_INACTIVE),
-    "2006": _rule("INVALID", "verification_code_invalid", "temporary"),
-    "2008": _rule("TECH", "processing_error", "temporary"),
-    "2009": _rule("INVALID", "parameter_validation", "temporary"),
-    "2028": _rule("ISSUER", "generic_rejection", "temporary"),
-    "2035": _rule(None, "generic_rejection", "temporary"),
-    "2063": _rule("EXPIRED", "card_expired", "permanent"),
-    "2070": _rule("LIMIT", "retry_limit", "temporary", Restriction.RETRY_LIMIT),
-    "2106": _rule(None, "issuer_unknown", "permanent"),
-    "4007": _rule("TECH", "acquirer_error", "temporary"),
-    "5408": _rule("TECH", "external_processing_error", "temporary"),
-    "9999": _rule(None, "unexpected_error"),
-    "1051": _rule("BLOCKED", "instrument_first_use_or_special_condition", "permanent"),
-    "2043": _rule("BLOCKED", "instrument_restricted_list", "permanent", Restriction.SECURITY_REVIEW),
-    "2044": _rule("EXPIRED", "card_expired", "permanent"),
+# Capa P1 sobre el catálogo único de Toku (app/services/toku_rejection_codes.py): aquí solo se agrega la
+# categoría, la subrazón y las restricciones. La gravedad (TE/PE/UE/SU) sale SIEMPRE del catálogo, nunca de esta
+# tabla. Un código de esta capa que no esté en el catálogo rompe la importación; la paridad en sentido contrario la
+# exige tests/test_ml_catalog_parity.py.
+_TOKU_SEVERITY = {"TE": "temporary", "PE": "permanent", "UE": "unknown", "SU": "unknown"}
+_TOKU_LAYER: dict[str, tuple] = {
+    "0000": (None, "success"),
+    "1001": ("FUNDS", "insufficient_funds"),
+    "1002": ("BLOCKED", "account_closed", Restriction.ACCOUNT_CLOSED),
+    "1007": ("SECURITY", "verification_failed"),
+    "1008": (None, "generic_rejection"),
+    "1010": ("EXPIRED", "card_expired"),
+    "1011": (None, "generic_rejection", Restriction.SECURITY_REVIEW),
+    "1017": ("INVALID", "instrument_invalid"),
+    "1019": ("BLOCKED", "instrument_blocked"),
+    "1059": ("BLOCKED", "account_temporarily_blocked"),
+    "1062": ("INVALID", "expiration_date_invalid"),
+    "1073": ("BLOCKED", "instrument_temporarily_blocked"),
+    "2005": ("BLOCKED", "mandate_removed", Restriction.MANDATE_INACTIVE),
+    "2006": ("INVALID", "verification_code_invalid"),
+    "2008": ("TECH", "processing_error"),
+    "2009": ("INVALID", "parameter_validation"),
+    "2028": ("ISSUER", "generic_rejection"),
+    "2035": (None, "generic_rejection"),
+    "2063": ("EXPIRED", "card_expired"),
+    "2070": ("LIMIT", "retry_limit", Restriction.RETRY_LIMIT),
+    "2106": (None, "issuer_unknown"),
+    "4007": ("TECH", "acquirer_error"),
+    "5408": ("TECH", "external_processing_error"),
+    "9999": (None, "unexpected_error"),
+    "1051": ("BLOCKED", "instrument_first_use_or_special_condition"),
+    "2043": ("BLOCKED", "instrument_restricted_list", Restriction.SECURITY_REVIEW),
+    "2044": ("EXPIRED", "card_expired"),
 }
-
-# Public catalogue reviewed 2026-12-07:
-# https://docs.trytoku.com/reference/codigos-de-pago-rechazado
-# P1-only supplement to the historical report catalogue. No change to CRM display,
-# ETL or provider payloads; unknown details remain unmapped. Scope is not exhaustive.
-_TOKU_DOCUMENTED_SEVERITIES = {"1051": "PE", "2043": "PE", "2044": "PE"}
+_TOKU = {
+    code: _rule(category, subreason, _TOKU_SEVERITY[TOKU_REJECTION_CODES[code].severity], *restrictions)
+    for code, (category, subreason, *restrictions) in _TOKU_LAYER.items()
+}
 
 _PAYKU = {
     "REJECT": _rule(None, "transaction_rejection_unspecified"),
@@ -182,6 +185,13 @@ _PAYKU = {
     "MONTHLY_LIMIT": _rule("LIMIT", "monthly_limit"),
     "DAILY_LIMIT": _rule("LIMIT", "daily_amount_limit"),
     "MCC": _rule("INVALID", "merchant_category_restricted"),
+}
+
+# Capa P1 sobre PAYKU_SUBSCRIPTION_REJECTION_LABELS (estado de la suscripción, no causa del intento).
+_PAYKU_SUBSCRIPTION = {
+    "maximum attempt limit": _rule("LIMIT", "retry_limit", "unknown", Restriction.RETRY_LIMIT),
+    "first payment rejected": _rule(None, "subscription_rejection_unspecified"),
+    "payment consumes failed": _rule(None, "subscription_rejection_unspecified"),
 }
 
 # Exact semantic phrases are draft text rules, not an official TCH bank-code catalogue.
@@ -220,8 +230,7 @@ def _text_rule(source: str, reason: str) -> tuple[_Rule | None, str | None, str 
                 return _PAYKU[category], f"payku:catalogue_label:{category}", None
         status = payku_subscription_rejection_status(reason)
         if status:
-            rule = _rule("LIMIT", "retry_limit", "unknown", Restriction.RETRY_LIMIT) if status == "maximum attempt limit" else _rule(None, "subscription_rejection_unspecified")
-            return rule, f"payku:subscription_status:{status.replace(' ', '_')}", None
+            return _PAYKU_SUBSCRIPTION[status], f"payku:subscription_status:{status.replace(' ', '_')}", None
     catalogue = VP_REJECTION_LABELS if source.startswith("virtualpos") else {code: item.message for code, item in TOKU_REJECTION_CODES.items()} if source == "toku" else {}
     rules = _VP if source.startswith("virtualpos") else _TOKU
     candidates = {rules[code] for code, message in catalogue.items() if code in rules and _text_key(message) == key}
@@ -271,7 +280,7 @@ def classify_rejection(source: str, code: str | None = None, reason: str | None 
         detail = entry.detail if entry else (parsed.detail if parsed else code)
         primary = _TOKU.get(detail)
         primary_id = f"toku:detail:{detail}" if primary else None
-        expected = entry.severity if entry else _TOKU_DOCUMENTED_SEVERITIES.get(detail)
+        expected = entry.severity if entry else None
         prefix_conflict = parsed is not None and expected is not None and parsed.severity != expected
     elif source == "payku" and code in PAYKU_CATEGORY_LABELS:
         primary, primary_id = _PAYKU.get(code), f"payku:category:{code}"

@@ -1,6 +1,6 @@
 # Catalogos y glosas con procedencia
 
-TRC-RJ-01, 2026-12-07. Rama independiente desde main170078a. Consulta pura en `app/services/rejection_trace.py`, sin ML, ORM, configuracion o red. Version: `rejection-provenance-v1`. No modifica el PR62 ni consume su taxonomia.
+TRC-RJ-01, 2026-12-07. Rama independiente desde main170078a. Consulta pura en `app/services/rejection_trace.py`, sin ML, ORM, configuracion o red. Version: `rejection-provenance-v1`. Desde ML-CAT-01 (2026-12-09) la taxonomia P1 (`app/ml/taxonomy.py`) no tiene catalogo propio: usa los mismos catalogos de `app/services` y solo agrega la categoria encima; `tests/test_ml_catalog_parity.py` exige paridad de codigos y de procedencia.
 
 ## Contrato
 
@@ -31,6 +31,20 @@ La fecha `reviewed_on` corresponde a la revision documental/de codigo de esta en
 | TCH | Glosa y codigo declarados por el llamador, con referencia al layout del ETL. Cero codigos bancarios homologados en este catalogo. | Una clave como FONDOS_INSUFICIENTES puede haber sido derivada; se conserva su origen, no se certifica como codigo oficial ni se cambia el esquema existente. |
 
 Los tres detalles Toku tambien se incorporan al catalogo compartido del CRM para que sus formateadores existentes puedan resolverlos. Se mantienen firmas/imports previos. Se retiran de dos descripciones heredadas las afirmaciones mas especificas de tarjeta robada/instrumento no soportado que la documentacion publica actual no sustenta. No se cambia la glosa original persistida.
+
+### Cambios visibles en pantalla (Toku)
+
+La pantalla muestra el **titulo** del catalogo (`message`) via `format_rejection_reason`, no la descripcion. Por eso:
+
+| Detalle | Antes | Despues |
+|---|---|---|
+| 1051 | Glosa del procesador tal cual (o el codigo si no habia glosa) | «Tarjeta bloqueada por primer uso o condición especial» |
+| 2043 | Glosa del procesador tal cual | «Tarjeta restringida por lista de bloqueo» |
+| 2044 | Glosa del procesador tal cual | «Tarjeta expirada» |
+| 1011 | «Tarjeta rechazada» | «Tarjeta rechazada» (sin cambio visible; solo cambia la descripcion interna, que ya no dice «robada») |
+| 2035 | «Transacción rechazada» | «Transacción rechazada» (sin cambio visible; la descripcion ya no dice «no soportada») |
+
+Afecta Cobros, Pagos, Recuperador y exportaciones CSV que usan el motivo legible. Requiere aprobacion de los textos antes del merge (ficha de la Bandeja).
 
 Una entrada agregada a los diccionarios VP/Toku/Payku sin respaldo explicitado en la capa trazable queda con referencia interna pendiente; no hereda automaticamente autoridad documental.
 

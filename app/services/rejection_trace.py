@@ -14,6 +14,7 @@ from app.services.payku_rejection_codes import (
     payku_subscription_rejection_status,
 )
 from app.services.toku_rejection_codes import (
+    TOKU_PUBLIC_SUPPLEMENT_CODES,
     TOKU_REJECTION_CODES,
     normalize_processor_message,
     parse_toku_response_code,
@@ -82,7 +83,7 @@ def catalogue_entries(source: str) -> tuple[CatalogueEntry, ...]:
             _VP_EXAMPLE if code == "-2122" else (_VP if code in _VP_PUBLIC_CODES else _UNREVIEWED)) for code, label in VP_REJECTION_LABELS.items())
     if provider == "toku":
         return tuple(CatalogueEntry(provider, "provider_code", code, entry.message,
-            _TOKU_PUBLIC if code in {"1051", "2043", "2044"} else (_TOKU_REPORT if code in _TOKU_REPORT_CODES else _UNREVIEWED),
+            _TOKU_PUBLIC if code in TOKU_PUBLIC_SUPPLEMENT_CODES else (_TOKU_REPORT if code in _TOKU_REPORT_CODES else _UNREVIEWED),
             severity=entry.severity) for code, entry in TOKU_REJECTION_CODES.items())
     if provider == "payku":
         messages = tuple(CatalogueEntry(provider, "internal_message", key, label, _PAYKU if key in _PAYKU_DOCUMENTED_KEYS else _UNREVIEWED) for key, label in PAYKU_CATEGORY_LABELS.items())
