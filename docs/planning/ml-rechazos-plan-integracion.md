@@ -13,10 +13,11 @@
 
 | Paso | Qué | Estado | Requiere |
 |---|---|---|---|
-| 1 | PR #62 → `main` (taxonomía P1) | Borrador, CI verde | Ficha de merge |
-| 2 | PR #63 rebase sobre `main` + CI completo → `main` | Borrador, CI verde (corrido solo, nunca junto al #62) | Ficha de merge y ficha de textos Toku |
-| 3 | Rama `feat/ml-integracion-privacidad` (ML-CAT-01, ML-PRIV-01, ML-PRIV-02) como PR a `main` | Local, sin push | Ficha de push/PR |
-| 4 | Aplicar `20261209_0086` en `crm`, cargar la clave, dar LOGIN al rol | No hecho | Ficha y confirmación en el chat |
+| 1 | PR #62 → `main` (taxonomía P1) | Hecho 09/12 | — |
+| 2 | PR #63 rebase sobre `main` + CI completo → `main` | Hecho 09/12 | — |
+| 3 | Rama `feat/ml-integracion-privacidad` (ML-CAT-01, ML-PRIV-01, ML-PRIV-02) como PR a `main` | Hecho 09/12 (#65) | — |
+| 4 | Aplicar `20261209_0086` en `crm`, cargar la clave, dar LOGIN al rol | 0086 y clave hechas 09/12 (release `d28d09d`); LOGIN pendiente | Confirmación en el chat |
+| 4b | ML-PRIV-03: `20261209_0087`, glosa normalizada común (≥ 10 clientes) para P1 | Rama `feat/ml-export-glosa` | Confirmación en el chat para merge y aplicar |
 | 5 | ML-INT-01 a 04 (abajo), un PR cada uno | Pendiente | Fichas al abrir cada PR |
 | 6 | Entrenamiento fuera del CRM (d279) | Pendiente | Decisión del usuario |
 
@@ -28,7 +29,7 @@ Solo Toku 1051, 2043 y 2044: antes mostraban la glosa del procesador y ahora el 
 
 ## Pendientes de la rama de traspaso (PR separados)
 
-- **ML-INT-01. Migraciones 0082–0085 de la rama de traspaso:** chocan con nuestras `0082`–`0085`. Reescribirlas como `0087+` sobre `20261209_0086`, sin editar las históricas.
+- **ML-INT-01. Migraciones 0082–0085 de la rama de traspaso:** chocan con nuestras `0082`–`0085`. Reescribirlas como `0088+` sobre `20261209_0087`, sin editar las históricas.
 - **ML-INT-02. `scope_client_attributes` duplicado:** ya existe `20261118_0083`; la copia se descarta.
 - **ML-INT-03. Permisos `ml.*`:** el parche de la rama los agrega a `PERMISSIONS` y `seed_permissions` se los da a admin, incluidos aprobar etiquetas y simular publicación. Hay que sembrarlos sin herencia automática y asignarlos explícitamente, con prueba.
 - **ML-INT-04. CI:** la rama de traspaso desactiva el job `backend` para sí misma y sus PR. No se trae ese cambio.

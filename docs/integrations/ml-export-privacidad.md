@@ -1,6 +1,6 @@
-# Exportación ML de rechazos con privacidad (ML-PRIV-01 y ML-PRIV-02)
+# Exportación ML de rechazos con privacidad (ML-PRIV-01 a ML-PRIV-03)
 
-2026-12-09. Rama local `feat/ml-integracion-privacidad`. Migración `20261209_0086` **solo preparada**: aplicarla en `crm` (puerto 5433) requiere ficha aprobada en la Bandeja y confirmación en el chat.
+2026-12-09. `20261209_0086` está aplicada en `crm` (release `d28d09d`, con la clave HMAC cargada; el rol sigue `NOLOGIN`). `20261209_0087` (glosa normalizada, ML-PRIV-03) va en la rama `feat/ml-export-glosa` y se aplica en `crm` solo con confirmación en el chat.
 
 ## Idea
 
@@ -21,20 +21,28 @@ Una fila por rechazo de los cuatro canales:
 | `event_pseudo_id`, `episode_pseudo_id`, `subscription_pseudo_id`, `client_pseudo_id` | HMAC-SHA256 de ids internos con una clave que el modelo no tiene. Permiten agrupar intentos del mismo cobro o socio sin saber quién es. |
 | `channel`, `source`, `evidence_origin` | Canal (`virtualpos`, `toku`, `payku`, `tch`), cuenta de origen y de dónde salió el rechazo (`payment`, `charge`, `detail`). |
 | `rejection_code` | Código del proveedor (catálogo público, no personal). |
-| `reason_hmac`, `has_reason` | La glosa NO sale: solo su HMAC (glosas iguales dan el mismo valor) y si había glosa. La categoría P1 se calcula del código con `app/ml/taxonomy.py`. |
+| `reason_hmac`, `has_reason` | HMAC de la glosa cruda (glosas iguales dan el mismo valor) y si había glosa. |
 | `rejected_on`, `due_on`, `days_from_due` | Fechas al día (hora de Chile), no al segundo. |
 | `amount_band`, `currency` | Monto por tramos: `0-4999`, `5000-9999`, `10000-19999`, `20000-49999`, `50000+`. |
 | `attempt_number` | Número de intento dentro del mismo cobro (o suscripción si no hay cobro). |
 | `outcome_observable`, `recovered_30d` | Si ya pasaron 30 días, y si hubo un pago cobrado por al menos el mismo monto en esos 30 días. Con la ventana abierta, `recovered_30d` es nulo. |
-| `export_version` | `ml-export-v1`. |
+| `export_version` | `ml-export-v2` desde la 0087 (`ml-export-v1` antes). |
+| `reason_template` | Desde la 0087: la glosa en minúsculas, sin tildes, con los correos como `<email>` y las cifras (montos, fechas, RUT, tarjetas) como `#`, cortada a 160 caracteres. **Solo sale si esa plantilla aparece en 10 clientes distintos o más**; si no, va nula. Es la entrada del modelo de texto P1. |
+| `reason_suppressed` | Había glosa, pero se ocultó por ser poco común. |
 
-**Nunca salen:** RUT, nombre, correo, teléfono, últimos 4 de la tarjeta, glosa cruda, ids externos de los proveedores, payloads ni atributos de cliente.
+**Nunca salen:** RUT, nombre, correo, teléfono, últimos 4 de la tarjeta, glosa cruda o poco común, ids externos de los proveedores, payloads ni atributos de cliente.
 
 ## Cómo une los canales sin contar dos veces
 
 1. `core_payments` con `rejection_code`, `rejection_reason` o estado rechazado (los cuatro canales).
 2. `core_charges.latest_rejection_*` cuando el rechazo no tiene pago enlazado (Payku y Toku a nivel de cobro).
 3. `payment_rejection_details` solo si ese rechazo todavía no está en 1 ni en 2 (glosa capturada que el ETL no proyectó). Los marcadores sin código ni glosa no cuentan.
+
+## La glosa normalizada (ML-PRIV-03)
+
+La normalización quita lo que cambia de persona a persona en una glosa genérica (cifras y correos). El umbral de 10 clientes cubre lo que la normalización no detecta, como un nombre o una dirección: un texto propio de una persona no se repite en 10 socios distintos. Un evento sin cliente cuenta como un cliente propio.
+
+Medición en `crm` del 09/12, solo lectura y solo conteos: de 94.761 rechazos con glosa salen 94.596 (99,8 %) como 42 plantillas distintas; 165 quedan ocultos. Las 42 son mensajes del banco o la pasarela («falta fondos», «excede monto máximo», «mandato dado de baja», «bloqueado hasta: #»); ninguna trae nombres, RUT ni fechas.
 
 ## La clave HMAC
 
@@ -50,11 +58,11 @@ Una fila por rechazo de los cuatro canales:
 
 ## Pruebas
 
-`tests/test_ml_export_view.py` (Postgres, datos sintéticos, transacción revertida): el rol lee la vista y recibe «permission denied» en siete tablas, incluida la clave; los cuatro canales salen sin duplicar; ningún id externo, glosa ni RUT de prueba aparece en la salida; intentos y resultado a 30 días; seudónimos dependen de la clave; sin clave no hay filas. La migración se probó con `downgrade -1` y `upgrade head`.
+`tests/test_ml_export_view.py` (Postgres, datos sintéticos, transacción revertida): el rol lee la vista y recibe «permission denied» en siete tablas, incluida la clave; los cuatro canales salen sin duplicar; ningún id externo, glosa ni RUT de prueba aparece en la salida; intentos y resultado a 30 días; seudónimos dependen de la clave; sin clave no hay filas; una glosa común a 12 clientes sale normalizada, sin cifras ni correos, y una con nombre en 3 clientes sale nula con `reason_suppressed`. Las migraciones se probaron con `downgrade -1` y `upgrade head`.
 
 ## Pasos para usarla de verdad (cada uno con ficha)
 
-1. Respaldo de `crm` y `alembic upgrade head` (aplica `20261209_0086`).
-2. Cargar la clave con `set-key`.
+1. Respaldo de `crm` y `alembic upgrade head` (`20261209_0086` hecho el 09/12; `20261209_0087` pendiente).
+2. Cargar la clave con `set-key` (hecho el 09/12).
 3. Dar `LOGIN` y contraseña al rol `ml_export_reader` (manual).
 4. Exportar a una carpeta fuera del repositorio y entrenar fuera del CRM (d279).

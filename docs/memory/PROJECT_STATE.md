@@ -2,9 +2,9 @@
 
 ## ML de rechazos (2026-12-09)
 
-- **Rama local `feat/ml-integracion-privacidad`** (desde `main` `170078a`, sin push): trae en orden el PR #62 (taxonomía P1) y el PR #63 (catálogos trazables) y encima: un catálogo por canal como fuente única (ML-CAT-01), la vista `ml_export.rejection_events` con su rol de solo lectura (ML-PRIV-01, migración `20261209_0086` solo preparada) y el lector del dataset por esa vista (ML-PRIV-02). Detalle en [tasks.md §4.17](../tasks.md) y [plan de integración](../planning/ml-rechazos-plan-integracion.md).
-- **Nada activo en producción:** sin endpoints, pantallas ni modelos. El único cambio visible es el de los textos de Toku 1051/2043/2044 que trae el #63 (ficha aparte).
-- **Privacidad:** el modelo solo podrá leer la vista (ids seudónimos con HMAC, glosa como HMAC, fechas al día, monto por tramos). Ver [ml-export-privacidad.md](../integrations/ml-export-privacidad.md).
+- **En producción desde el 09/12 (release `d28d09d`):** PR #62 (taxonomía P1), #63 (catálogos trazables), #64 (grilla de 12 KPIs) y #65 (un catálogo por canal, ML-CAT-01; vista `ml_export.rejection_events` con rol de solo lectura, ML-PRIV-01; lector del dataset, ML-PRIV-02). Migración `20261209_0086` aplicada y clave HMAC cargada; el rol `ml_export_reader` sigue `NOLOGIN`. Detalle en [tasks.md §4.17](../tasks.md) y [plan de integración](../planning/ml-rechazos-plan-integracion.md).
+- **ML-PRIV-03 (rama `feat/ml-export-glosa`):** migración `20261209_0087` que agrega a la vista la glosa normalizada (`reason_template`), solo si es común a 10 clientes o más, para el modelo de texto P1. No aplicada.
+- **Privacidad:** el modelo solo lee la vista (ids seudónimos con HMAC, glosa como HMAC y, desde la 0087, como plantilla común sin cifras, fechas al día, monto por tramos). Ver [ml-export-privacidad.md](../integrations/ml-export-privacidad.md).
 - **Pendiente de la rama de traspaso de cabarca:** migraciones que chocan, `scope_client_attributes` duplicado, permisos `ml.*` heredados por admin y CI sin backend (ML-INT-01 a 04).
 
 Fecha de actualizacion: 2026-11-09.
