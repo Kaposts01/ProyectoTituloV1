@@ -1421,10 +1421,6 @@
 .summary-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .summary-indicators { display: grid; gap: 16px; min-width: 0; }
 .summary-indicators > h2 { margin: 0; }
-.summary-more-indicators { min-width: 0; }
-.summary-more-indicators > summary { padding: 12px 0; color: var(--text-1); cursor: pointer; font-size: 14px; font-weight: 600; }
-.summary-more-indicators > .summary-kpi-grid { margin-top: 8px; }
-.summary-more-indicators > .summary-kpi-grid[hidden] { display: none; }
 .summary-kpi-action { margin-top: auto; padding-top: 10px; }
 .summary-detail-link { padding: 6px 0; border: 0; background: transparent; color: inherit; font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .kpi-card--featured .summary-detail-link { color: var(--kpi-hero-text); }
@@ -1443,7 +1439,7 @@
 .dashboard-context { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; margin-bottom: 20px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-filter); }
 .dashboard-context > div { flex: 1 1 360px; min-width: 0; }
 .dashboard-context p { margin: 6px 0 0; color: var(--text-2); font-size: 13px; line-height: 1.5; }
-.summary-detail-link:focus-visible, .summary-more-indicators summary:focus-visible, .summary-metric-detail a:focus-visible, .summary-actions a:focus-visible, .dashboard-context a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 3px; }
+.summary-detail-link:focus-visible, .summary-metric-detail a:focus-visible, .summary-actions a:focus-visible, .dashboard-context a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 3px; }
 @media (max-width: 640px) {
   .summary-metric-detail, .summary-actions { padding: 14px; }
   .summary-detail-link, .summary-related-records a, .summary-actions a, .dashboard-context a { display: inline-flex; align-items: center; min-height: 44px; }
@@ -1482,7 +1478,7 @@
   .summary-channel { min-height: 44px; }
   .summary-controls .summary-channel { min-height: 44px; }
   .summary-view .secondary-button { min-height: 44px; }
-  .summary-update-details > summary, .summary-more-indicators > summary { min-height: 44px; box-sizing: border-box; }
+  .summary-update-details > summary { min-height: 44px; box-sizing: border-box; }
   .summary-chart-card { padding: 12px; }
   .summary-kpi-grid .kpi-value { font-size: 24px !important; }
 }
