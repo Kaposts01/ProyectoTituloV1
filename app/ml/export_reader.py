@@ -1,9 +1,9 @@
 """ML-PRIV-01: lector del dataset de rechazos para entrenar, SOLO a través de `ml_export.rejection_events`.
 
 El modelo nunca ve tablas del CRM: se conecta con el rol `ml_export_reader`, que solo puede leer la vista
-(migración 20261209_0086). La vista ya entrega ids seudónimos (HMAC con una clave que el modelo no tiene), la glosa
-como HMAC, fechas al día y el monto por tramos; nada de RUT, nombre, correo, teléfono, tarjeta, glosa cruda,
-ids externos ni payloads.
+(migraciones 20261209_0086 y 0087). La vista entrega ids seudónimos (HMAC con una clave que el modelo no tiene), la
+glosa como HMAC y, solo si es común a 10 clientes o más, como plantilla normalizada (sin cifras ni correos), fechas
+al día y el monto por tramos; nada de RUT, nombre, correo, teléfono, tarjeta, glosa cruda, ids externos ni payloads.
 
 Conexión: `ML_EXPORT_DATABASE_URL` (variable de proceso; host, puerto y base configurables, nunca fijos en el
 código). La URL no se imprime nunca. Antes de leer, el lector comprueba que la sesión:
@@ -45,6 +45,8 @@ EXPORT_COLUMNS: tuple[str, ...] = (
     "outcome_observable",
     "recovered_30d",
     "export_version",
+    "reason_template",
+    "reason_suppressed",
 )
 
 # Fragmentos que nunca pueden aparecer en un nombre de columna exportado.
@@ -63,12 +65,12 @@ def check_columns(columns: Sequence[str]) -> None:
     names = tuple(columns)
     for name in names:
         lowered = name.lower()
-        if lowered in {"has_reason", "reason_hmac"}:
+        if lowered in {"has_reason", "reason_hmac", "reason_template", "reason_suppressed"}:
             continue
         if any(fragment in lowered for fragment in FORBIDDEN_COLUMN_FRAGMENTS):
             raise ExportGuardError(f"Columna no permitida en la exportación: {name}")
     if names != EXPORT_COLUMNS:
-        raise ExportGuardError("Las columnas de la vista no calzan con el contrato ml-export-v1.")
+        raise ExportGuardError("Las columnas de la vista no calzan con el contrato ml-export-v2.")
 
 
 _GUARD_SQL = """
