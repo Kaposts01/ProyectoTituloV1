@@ -1,11 +1,12 @@
-"""ML-PRIV-01: la vista `ml_export.rejection_events` y el rol `ml_export_reader` (migración 20261209_0086).
+"""ML-PRIV-01: la vista `ml_export.rejection_events` y el rol `ml_export_reader` (migraciones 20261209_0086 y 0087).
 
 Datos 100 % sintéticos dentro de una transacción que se revierte. Comprueba que:
 - el rol lee la vista y NO puede leer tablas base ni la clave HMAC;
 - la vista une los cuatro canales sin duplicar lo que el ETL ya proyectó;
 - no sale nada personal ni crudo (ids externos, glosa, un RUT de prueba);
 - intento, resultado a 30 días y ventana abierta se calculan bien;
-- sin clave, la vista no entrega filas.
+- sin clave, la vista no entrega filas;
+- la glosa normalizada solo sale si es común a 10 clientes o más (0087).
 """
 
 from __future__ import annotations
@@ -190,3 +191,41 @@ def test_forbidden_column_names_are_rejected() -> None:
         check_columns((*EXPORT_COLUMNS, "client_rut"))
     with pytest.raises(ExportGuardError):
         check_columns(EXPORT_COLUMNS[:-1])
+
+
+def _seed_common_reason(conn, clients: int, reason: str, source: str = "toku") -> None:
+    for i in range(clients):
+        client, sub = _id(), _id()
+        conn.execute(text("INSERT INTO core_clients (id) VALUES (:c)"), {"c": client})
+        conn.execute(text("INSERT INTO core_subscriptions (id, client_id, source, external_id) "
+                          "VALUES (:s, :c, :src, :ext)"),
+                     {"s": sub, "c": client, "src": source, "ext": f"sub-sintetico-{source}-{i}"})
+        conn.execute(text("""INSERT INTO core_payments (id, subscription_id, source, external_id, source_status,
+                occurred_at, amount, currency, rejection_code, rejection_reason) VALUES
+            (:p, :s, :src, :ext, 'rechazado', :d, 9000, 'CLP', 'X1', :r)"""),
+                     {"p": _id(), "s": sub, "src": source, "ext": f"pay-sintetico-{source}-{i}",
+                      "d": NOW - timedelta(days=40), "r": reason.format(i=i)})
+
+
+def test_common_reason_is_exported_normalized_and_rare_one_is_suppressed(conn) -> None:
+    _seed(conn)
+    # Común: 12 clientes distintos; cada glosa trae cifras y un correo propios que no deben salir.
+    _seed_common_reason(conn, 12, "Pago RECHAZADO: Tarjeta  sin cupo, monto $1.990 el 09/12/2026 cliente{i}@ejemplo.cl")
+    # Rara: 3 clientes con un nombre en la glosa.
+    _seed_common_reason(conn, 3, "Rechazo pedido por Juanita Pérez Sintética", source="payku")
+    _set_key(conn)
+    rows = _rows(conn)
+    common = [r for r in rows if r["reason_template"] is not None]
+    assert len(common) == 12
+    assert {r["reason_template"] for r in common} == {"pago rechazado: tarjeta sin cupo, monto $# el # <email>"}
+    assert all(r["reason_suppressed"] is False for r in common)
+    rare = [r for r in rows if r["channel"] == "payku" and r["evidence_origin"] == "payment"]
+    assert len(rare) == 3 and all(r["reason_template"] is None and r["reason_suppressed"] for r in rare)
+    # Lo del primer sembrado tiene menos de 10 clientes: oculto, con la marca puesta.
+    toku_seed = [r for r in rows if r["channel"] == "tch"]
+    assert all(r["reason_template"] is None and r["reason_suppressed"] is True for r in toku_seed)
+    dump = repr(rows)
+    for secret in ("Juanita", "ejemplo.cl", "1.990", "09/12", FAKE_RUT, "secreto", "sintetico"):
+        assert secret not in dump
+    assert not any(ch.isdigit() for r in common for ch in r["reason_template"])
+    assert all(r["export_version"] == "ml-export-v2" for r in rows)
