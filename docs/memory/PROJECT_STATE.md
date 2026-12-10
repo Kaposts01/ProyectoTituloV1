@@ -3,7 +3,7 @@
 ## ML de rechazos (2026-12-09)
 
 - **En producción desde el 09/12 (release `d28d09d`):** PR #62 (taxonomía P1), #63 (catálogos trazables), #64 (grilla de 12 KPIs) y #65 (un catálogo por canal, ML-CAT-01; vista `ml_export.rejection_events` con rol de solo lectura, ML-PRIV-01; lector del dataset, ML-PRIV-02). Migración `20261209_0086` aplicada y clave HMAC cargada; el rol `ml_export_reader` sigue `NOLOGIN`. Detalle en [tasks.md §4.17](../tasks.md) y [plan de integración](../planning/ml-rechazos-plan-integracion.md).
-- **ML-PRIV-03 (rama `feat/ml-export-glosa`):** migración `20261209_0087` que agrega a la vista la glosa normalizada (`reason_template`), solo si es común a 10 clientes o más, para el modelo de texto P1. No aplicada.
+- **ML-PRIV-03 (aplicada el 10/12, release `8de04fd`):** migración `20261209_0087` que agrega a la vista la glosa normalizada (`reason_template`), solo si es común a 10 clientes o más, para el modelo de texto P1. Aplicada en `crm` tras respaldo `crm_20261210_0809.dump`: 308.845 filas, 121.274 con plantilla (42 distintas, sin cifras), 182 suprimidas.
 - **Privacidad:** el modelo solo lee la vista (ids seudónimos con HMAC, glosa como HMAC y, desde la 0087, como plantilla común sin cifras, fechas al día, monto por tramos). Ver [ml-export-privacidad.md](../integrations/ml-export-privacidad.md).
 - **Pendiente de la rama de traspaso de cabarca:** migraciones que chocan, `scope_client_attributes` duplicado, permisos `ml.*` heredados por admin y CI sin backend (ML-INT-01 a 04).
 
