@@ -14,7 +14,7 @@ from collections import defaultdict
 from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import Numeric, case, cast, func, or_, select
+from sqlalchemy import Numeric, and_, case, cast, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models.crm import Charge as CCharge
@@ -157,12 +157,37 @@ def _subscription_histograms(
 
     Alta = fecha de alta valida (sin SUSCRIPCION_FALLIDA). Baja = estado de baja del canal (BAJA_STATES) con fecha
     de baja valida, y con alta valida anterior o igual (si no, no se puede ubicar en el tiempo y se cuenta aparte).
+
+    PERF-DASH-01: antes eran seis lecturas completas de `subscriptions` (cada una recalculando la fecha de alta, que
+    para VirtualPOS es una subconsulta correlacionada sobre `vp_charges`) y cuatro de `tch_subscriptions`. Ahora es
+    una sola lectura por tabla, agrupada por las banderas que usaban esas consultas; los conteos salen de los grupos
+    con los mismos criterios, incluido el trato de NULL como invalido (`_invalid`).
     """
     signups: dict[str, dict[str, int]] = {c: defaultdict(int) for c in channels}
     cancellations: dict[str, dict[str, int]] = {c: defaultdict(int) for c in channels}
     # `bajas_antes_del_alta`: de las `bajas_sin_fecha`, las que tienen ambas fechas pero la baja es anterior al alta.
     # Solo se marcan para revision (dato inconsistente de la fuente): no se corrigen ni se borran.
     quality = {"altas_sin_fecha": 0, "bajas_sin_fecha": 0, "bajas_antes_del_alta": 0, "altas_fecha_estimada": 0}
+
+    def tally(channel_of: Any, rows: Any, *, estimated: bool) -> None:
+        for row in rows:
+            channel, n = channel_of(row), row.n
+            if not row.eligible:
+                continue
+            if row.vs:
+                signups[channel][row.sm] += n
+            else:
+                quality["altas_sin_fecha"] += n
+            if estimated and row.vs and not row.vd:
+                quality["altas_fecha_estimada"] += n
+            if not row.canc:
+                continue
+            if row.vs and row.vc and not row.lt:
+                cancellations[channel][row.cm] += n
+            else:
+                quality["bajas_sin_fecha"] += n
+                if row.vs and row.vc and row.lt:
+                    quality["bajas_antes_del_alta"] += n
 
     online = [c for c in channels if c in _CHANNEL_SOURCES]
     if online:
@@ -172,49 +197,19 @@ def _subscription_histograms(
             status == _FAILED_SUBSCRIPTION,
             (CSub.source == "payku") & (status == _PAYKU_NEVER_ACTIVATED),
         )
-        not_failed = func.coalesce(never_signed_up, False).is_(False)
-        signup_date = _csub_signup_date()
-        valid_signup = signup_date.op("~")(_DATE10)
-        valid_cancellation = CSub.canceled_at.op("~")(_DATE10)
-        is_cancelled = _cancellation_condition_csub(sources)
-        signup_month = func.substring(signup_date, 1, 7)
-        cancellation_month = func.substring(CSub.canceled_at, 1, 7)
-        for source, month, n in db.execute(
-            select(CSub.source, signup_month, func.count())
-            .where(CSub.source.in_(sources), valid_signup, not_failed)
-            .group_by(CSub.source, signup_month)
-        ):
-            signups[_SRC_CHANNEL[source]][month] += n
-        for source, month, n in db.execute(
-            select(CSub.source, cancellation_month, func.count())
-            .where(
-                CSub.source.in_(sources), is_cancelled, valid_cancellation, valid_signup, not_failed,
-                func.substring(CSub.canceled_at, 1, 10) >= func.substring(signup_date, 1, 10),
+        base = (
+            select(
+                CSub.source.label("source"),
+                func.coalesce(never_signed_up, False).is_(False).label("eligible"),
+                _csub_signup_date().label("sd"),
+                CSub.canceled_at.label("cd"),
+                func.coalesce(CSub.suscription_date.op("~")(_DATE10), False).label("vd"),
+                func.coalesce(_cancellation_condition_csub(sources), False).label("canc"),
             )
-            .group_by(CSub.source, cancellation_month)
-        ):
-            cancellations[_SRC_CHANNEL[source]][month] += n
-        quality["altas_sin_fecha"] += db.scalar(
-            select(func.count()).select_from(CSub).where(CSub.source.in_(sources), not_failed, _invalid(valid_signup))
-            ) or 0
-        quality["bajas_sin_fecha"] += db.scalar(
-            select(func.count()).select_from(CSub).where(
-                CSub.source.in_(sources), is_cancelled, not_failed,
-                or_(_invalid(valid_cancellation), _invalid(valid_signup),
-                    func.substring(CSub.canceled_at, 1, 10) < func.substring(signup_date, 1, 10)),
-            )
-        ) or 0
-        quality["bajas_antes_del_alta"] += db.scalar(
-            select(func.count()).select_from(CSub).where(
-                CSub.source.in_(sources), is_cancelled, not_failed, valid_cancellation, valid_signup,
-                func.substring(CSub.canceled_at, 1, 10) < func.substring(signup_date, 1, 10),
-            )
-        ) or 0
-        quality["altas_fecha_estimada"] += db.scalar(
-            select(func.count()).select_from(CSub).where(
-                CSub.source.in_(sources), not_failed, valid_signup, _invalid(CSub.suscription_date.op("~")(_DATE10)),
-            )
-        ) or 0
+            .where(CSub.source.in_(sources))
+            .subquery()
+        )
+        tally(lambda r: _SRC_CHANNEL[r.source], db.execute(_flag_groups(base, base.c.source)), estimated=True)
 
     if "tch" in channels:
         # TCH-PAR-17 (L6-DASH): la misma fecha de alta que el dashboard de TCH. Desde jul-2025 el reporte ya no trae la
@@ -225,43 +220,43 @@ def _subscription_histograms(
             _effective_activation_date,  # import perezoso (evita el ciclo con el router)
         )
 
-        activation = _effective_activation_date()
-        not_rejected = func.upper(func.trim(TchSubscription.status)).is_distinct_from("RECHAZADA")
-        valid_signup = func.coalesce(activation.op("~")(_DATE10), False)
-        valid_cancellation = TchSubscription.deletion_date.op("~")(_DATE10)
-        is_cancelled = func.lower(func.trim(TchSubscription.status)).in_(tuple(_TCH_CANCELLATION_STATES))
-        signup_month = func.substring(activation, 1, 7)
-        cancellation_month = func.substring(TchSubscription.deletion_date, 1, 7)
-        for month, n in db.execute(
-            select(signup_month, func.count()).where(valid_signup, not_rejected).group_by(signup_month)
-        ):
-            signups["tch"][month] += n
-        for month, n in db.execute(
-            select(cancellation_month, func.count())
-            .where(
-                is_cancelled, valid_cancellation, valid_signup, not_rejected,
-                func.substring(TchSubscription.deletion_date, 1, 10) >= func.substring(activation, 1, 10),
+        base = (
+            select(
+                func.upper(func.trim(TchSubscription.status)).is_distinct_from("RECHAZADA").label("eligible"),
+                _effective_activation_date().label("sd"),
+                TchSubscription.deletion_date.label("cd"),
+                func.coalesce(
+                    func.lower(func.trim(TchSubscription.status)).in_(tuple(_TCH_CANCELLATION_STATES)), False
+                ).label("canc"),
             )
-            .group_by(cancellation_month)
-        ):
-            cancellations["tch"][month] += n
-        quality["altas_sin_fecha"] += db.scalar(
-            select(func.count()).select_from(TchSubscription).where(not_rejected, _invalid(valid_signup))
-        ) or 0
-        quality["bajas_sin_fecha"] += db.scalar(
-            select(func.count()).select_from(TchSubscription).where(
-                is_cancelled, not_rejected,
-                or_(_invalid(valid_cancellation), _invalid(valid_signup),
-                    func.substring(TchSubscription.deletion_date, 1, 10) < func.substring(activation, 1, 10)),
-            )
-        ) or 0
-        quality["bajas_antes_del_alta"] += db.scalar(
-            select(func.count()).select_from(TchSubscription).where(
-                is_cancelled, not_rejected, valid_cancellation, valid_signup,
-                func.substring(TchSubscription.deletion_date, 1, 10) < func.substring(activation, 1, 10),
-            )
-        ) or 0
+            .subquery()
+        )
+        tally(lambda r: "tch", db.execute(_flag_groups(base)), estimated=False)
     return signups, cancellations, quality
+
+
+def _flag_groups(base: Any, *keys: Any) -> Any:
+    """Agrupa una lectura de suscripciones por las banderas de alta/baja (una sola pasada por la tabla).
+
+    `vs`/`vc`: fecha de alta/baja valida (NULL = invalida). `sm`/`cm`: su mes, solo si es valida. `lt`: la baja es
+    anterior al alta (solo con ambas validas). `vd` solo existe en la lectura de `subscriptions`.
+    """
+    vs = func.coalesce(base.c.sd.op("~")(_DATE10), False)
+    vc = func.coalesce(base.c.cd.op("~")(_DATE10), False)
+    both = and_(vs, vc)
+    columns = [
+        *keys,
+        base.c.eligible.label("eligible"),
+        vs.label("vs"),
+        case((vs, func.substring(base.c.sd, 1, 7)), else_=None).label("sm"),
+        vc.label("vc"),
+        case((vc, func.substring(base.c.cd, 1, 7)), else_=None).label("cm"),
+        case((both, func.substring(base.c.cd, 1, 10) < func.substring(base.c.sd, 1, 10)), else_=None).label("lt"),
+        base.c.canc.label("canc"),
+    ]
+    if "vd" in base.c:
+        columns.append(base.c.vd.label("vd"))
+    return select(*columns, func.count().label("n")).group_by(*columns)
 
 
 # ── cobros: ingreso, rechazo, pendiente ────────────────────────────────────────────────────────────────
