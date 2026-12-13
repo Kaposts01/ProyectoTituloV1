@@ -282,6 +282,29 @@ def register_jobs(scheduler: AsyncIOScheduler) -> None:
         logger.info("Job '%s' registrado (domingo 01:00; detras de SYNC_TIERS_ENABLED).", JOB_SYNC_COLD)
 
     _register_report_jobs(scheduler)
+    _register_dashboard_jobs(scheduler)
+
+
+def _register_dashboard_jobs(scheduler: AsyncIOScheduler) -> None:
+    from app.scheduler.jobs.dashboard_jobs import (
+        JOB_DASHBOARD_WARM,
+        WARM_MINUTES,
+        warm_dashboard_general,
+    )
+
+    if not scheduler.get_job(JOB_DASHBOARD_WARM):
+        scheduler.add_job(
+            warm_dashboard_general,
+            trigger="interval",
+            minutes=WARM_MINUTES,
+            next_run_time=datetime.now(UTC) + timedelta(seconds=30),
+            id=JOB_DASHBOARD_WARM,
+            name="Precalentado del Dashboard general",
+            replace_existing=True,
+            coalesce=True,
+            max_instances=1,
+        )
+        logger.info("Job '%s' registrado (cada %d minutos).", JOB_DASHBOARD_WARM, WARM_MINUTES)
 
 
 def _register_report_jobs(scheduler: AsyncIOScheduler) -> None:
