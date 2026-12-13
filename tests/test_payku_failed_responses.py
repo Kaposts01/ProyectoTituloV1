@@ -356,3 +356,22 @@ def test_routes_map_failed_body_to_502(monkeypatch, fn_name: str, args: tuple, c
         asyncio.run(getattr(writes_routes, fn_name)(*args, None, SimpleNamespace(id=uuid.uuid4())))
     assert e.value.status_code == 502
     assert e.value.detail["code"] == code
+
+
+def test_last_page_with_a_single_record_is_a_collection_of_one() -> None:
+    """2026-12-13: con 5.701 suscripciones, la pagina 58 (100 por pagina) trae el registro suelto, sin lista."""
+    single = {"status": "active", "id": "sub_sintetica_1", "client": {}, "plan": {}, "transactions": []}
+    assert payku_sync._records_from(single) == [single]
+    assert payku_sync._records_from({"status": "active", "id": 7}) == [{"status": "active", "id": 7}]
+
+
+@pytest.mark.parametrize("body", [
+    {"status": "failed", "id": "x", "type": "algo salio mal"},
+    {"status": "ok", "id": ""},
+    {"status": "ok", "id": None},
+    {"status": "ok", "id": True},
+    {"status": "ok"},
+])
+def test_single_record_shape_does_not_hide_errors(body) -> None:
+    with pytest.raises(ValueError, match="unexpected collection"):
+        payku_sync._records_from(body)
