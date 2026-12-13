@@ -183,3 +183,15 @@ def _reset_rate_limits():
     reset_all()
     yield
     reset_all()
+
+
+@pytest.fixture(autouse=True)
+def _dashboard_general_cache_off(monkeypatch):
+    """PERF-DASH-02: el cache del resumen general se apaga en la suite (los datos de cada test viven en una transaccion
+    que se revierte y los contadores de PostgreSQL no la ven). `tests/test_dashboard_general_cache.py` lo enciende."""
+    from app.services import dashboard_general_cache
+
+    monkeypatch.setattr(dashboard_general_cache, "ENABLED", False)
+    dashboard_general_cache.clear()
+    yield
+    dashboard_general_cache.clear()
