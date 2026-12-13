@@ -13,7 +13,11 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.integrations.payku.client import PaykuClient, is_no_records_response
+from app.integrations.payku.client import (
+    PaykuClient,
+    is_failed_response,
+    is_no_records_response,
+)
 from app.models.sync_run import SyncRun
 from app.services.channel_removals import detect_removals
 from app.services.channel_store import store_payku_resources
@@ -42,7 +46,19 @@ def _records_from(response: Any) -> list[dict[str, Any]]:
         # vacia, no un error: ocurre siempre que el total es multiplo de per_page.
         if _is_empty_page(response):
             return []
+        # Si la ultima pagina trae un solo registro, Payku lo devuelve suelto, sin la lista envolvente:
+        # `{"status": ..., "id": ..., "client": {...}, ...}` (medido el 2026-12-13 con 5.701 suscripciones,
+        # pagina 58 de 100 por pagina). Es una coleccion de uno, no un error.
+        if _is_single_record(response):
+            return [response]
     raise ValueError("Payku returned an unexpected collection response envelope")
+
+
+def _is_single_record(response: dict[str, Any]) -> bool:
+    # Un error de negocio (`status: "failed"`) nunca cuenta como registro, aunque traiga `id`: sigue lanzando.
+    record_id = response.get("id")
+    has_id = isinstance(record_id, (str, int)) and not isinstance(record_id, bool) and str(record_id).strip() != ""
+    return has_id and not is_failed_response(response)
 
 
 def _is_empty_page(response: dict[str, Any]) -> bool:
