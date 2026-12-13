@@ -9,7 +9,8 @@ from sqlalchemy.orm import Session
 from app.api.v1.routes.crm import get_db
 from app.core.security import get_current_user, require_permissions
 from app.models.auth import User
-from app.services.dashboard_general import CHANNELS, build_general_summary
+from app.services.dashboard_general import CHANNELS
+from app.services.dashboard_general_cache import cached_general_summary
 from app.services.rbac import permission_codes
 
 router = APIRouter()
@@ -38,4 +39,5 @@ def get_general_summary(
     codes = permission_codes(current_user)
     # El filtro de permisos se resuelve en el servidor: un canal sin permiso no aparece ni se calcula.
     allowed = [c for c in requested if f"{c}.dashboard.view" in codes]
-    return build_general_summary(db, month, allowed)
+    # PERF-DASH-02: se reutiliza mientras las tablas del resumen no cambien (ver dashboard_general_cache).
+    return cached_general_summary(db, month, allowed)
