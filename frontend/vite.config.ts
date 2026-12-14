@@ -6,7 +6,7 @@ import { resolveDevServerSettings } from './vite.env.ts'
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   // loadEnv combina process.env y .env.<mode> (solo variables VITE_*)
-  const { port, proxyTarget } = resolveDevServerSettings(loadEnv(mode, process.cwd(), 'VITE_'))
+  const { port, proxyTarget, allowedHosts } = resolveDevServerSettings(loadEnv(mode, process.cwd(), 'VITE_'))
   return {
     plugins: [react()],
     // VIZ-10: vendors en chunks propios (equivalente de `manualChunks` en Rolldown, el empaquetador de Vite 8).
@@ -38,7 +38,7 @@ export default defineConfig(({ mode }) => {
     server: {
       host: '127.0.0.1',
       port,
-      allowedHosts: ['localhost'],
+      allowedHosts,
       proxy: {
         '/api': proxyTarget,
       },
