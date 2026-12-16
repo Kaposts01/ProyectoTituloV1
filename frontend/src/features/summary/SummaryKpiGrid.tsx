@@ -32,9 +32,9 @@ function common(kpi: SummaryKpi, goodWhen: "up" | "down" = "up", partial = false
  * Rejilla de KPIs del mes: 12 tarjetas. Cada una lleva variación contra el mes anterior y el chip de meta; mientras
  * no existan metas (D2 pendiente) el chip dice «sin meta» y no se dibuja barra de avance. Un KPI sin dato se ve «—».
  */
-export function SummaryKpiGrid({ summary, onDetail, selectedDetail, detail, review }: {
+export function SummaryKpiGrid({ summary, onDetail, selectedDetail, detail }: {
   summary: UnifiedSummary; onDetail?: (metric: PrimaryMetric, button: HTMLButtonElement) => void;
-  selectedDetail?: PrimaryMetric | null; detail?: ReactNode; review?: ReactNode;
+  selectedDetail?: PrimaryMetric | null; detail?: ReactNode;
 }) {
   const action = (metric: PrimaryMetric) => onDetail ? <button type="button" className="summary-detail-link"
     aria-label={`Ver detalle de ${METRIC_LABELS[metric]}`} aria-expanded={selectedDetail === metric} aria-controls="summary-metric-detail"
@@ -78,7 +78,6 @@ export function SummaryKpiGrid({ summary, onDetail, selectedDetail, detail, revi
         <KpiCard label="ARPU" {...common(kpis.arpu)} caption="MRR ÷ clientes activos" emptyCaption={recurringEmpty} />
       </div>
       {detail}
-      {review}
     </section>
   );
 }
