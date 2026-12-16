@@ -339,7 +339,7 @@ describe("Resumen unificado: estados", () => {
     expect(screen.queryByText("Actualización de datos")).toBeNull();
   });
 
-  it("muestra las 12 tarjetas en una sola rejilla, sin desplegable, con los avisos justo debajo", async () => {
+  it("muestra las 12 tarjetas en una sola rejilla, sin desplegable, con los avisos al final, después de los gráficos", async () => {
     installFetch(() => ({ body: rawSummary() }));
     render(<SummaryView />);
     await ready();
@@ -347,7 +347,9 @@ describe("Resumen unificado: estados", () => {
     const grid = document.querySelector(".summary-indicators .summary-kpi-grid")!;
     expect(Array.from(grid.querySelectorAll(".metric-label"), (el) => el.textContent)).toEqual(KPI_LABELS);
     const review = screen.getByRole("region", { name: /Qué revisar/ });
-    expect(card("ARPU").compareDocumentPosition(review) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const charts = document.querySelector(".summary-charts")!;
+    expect(card("ARPU").compareDocumentPosition(charts) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(charts.compareDocumentPosition(review) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const trigger = within(review).getByRole("button", { name: "Revisar no cobrado" });
     fireEvent.click(trigger);
     expect(screen.getByRole("heading", { name: "Detalle de No cobrado" })).toHaveFocus();
