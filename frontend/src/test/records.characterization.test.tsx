@@ -54,7 +54,7 @@ describe("Ficha de cliente VirtualPOS (/virtualpos/clientes/{id})", () => {
     await screen.findByText("FICHA DEL CLIENTE");
     fireEvent.click(screen.getByRole("button", { name: "sub-1" }));
     await waitFor(() => expect(window.location.pathname).toBe("/virtualpos/suscripciones/sub-1"));
-    expect(await screen.findByText("FICHA DE LA SUSCRIPCIÓN")).toBeTruthy();
+    expect(await screen.findByText("Identificadores")).toBeTruthy();
     expect(app.exact("GET", "/api/v1/staging/virtualpos/subscriptions/sub-1")).toHaveLength(1);
     fireEvent.click(screen.getByText("Volver al listado VirtualPOS"));
     await waitFor(() => expect(window.location.pathname).toBe("/virtualpos/suscripciones"));
@@ -93,12 +93,12 @@ describe("Ficha de suscripción VirtualPOS (/virtualpos/suscripciones/{id})", ()
   it("muestra ficha, método de pago sin datos de tarjeta, cargos con acciones por estado y transacciones", async () => {
     const app = mountApp("/virtualpos/suscripciones/sub-1", [listHandler, ["GET", "/api/v1/staging/virtualpos/subscriptions/sub-1", subscriptionDetail]]);
     await appReady();
-    expect(await screen.findByText("FICHA DE LA SUSCRIPCIÓN")).toBeTruthy();
+    expect(await screen.findByText("Identificadores")).toBeTruthy();
     expect(app.exact("GET", "/api/v1/staging/virtualpos/subscriptions/sub-1")).toHaveLength(1);
     expect(screen.getByText("VIRTUALPOS / SUSCRIPCIÓN")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Cancelar Sub" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "+ Nuevo cargo" })).toBeTruthy();
-    expect(screen.getByText("MÉTODO DE PAGO")).toBeTruthy();
+    expect(screen.getByText("Método de pago")).toBeTruthy();
     expect(screen.queryByText("0000")).toBeNull();
     expect(screen.getByRole("button", { name: "Plan Sintético 1" })).toBeTruthy();
     expect(screen.getAllByRole("button", { name: "Cancelar" })).toHaveLength(1);
@@ -111,7 +111,7 @@ describe("Ficha de suscripción VirtualPOS (/virtualpos/suscripciones/{id})", ()
   it("una suscripción cancelada no ofrece «Cancelar Sub» ni «+ Nuevo cargo»", async () => {
     mountApp("/virtualpos/suscripciones/sub-1", [listHandler, ["GET", "/api/v1/staging/virtualpos/subscriptions/sub-1", { ...subscriptionDetail, subscription: vpSubscription(1, { status: "CANCELADA" }) }]]);
     await appReady();
-    await screen.findByText("FICHA DE LA SUSCRIPCIÓN");
+    await screen.findByText("Identificadores");
     expect(screen.queryByRole("button", { name: "Cancelar Sub" })).toBeNull();
     expect(screen.queryByRole("button", { name: "+ Nuevo cargo" })).toBeNull();
   });
@@ -127,12 +127,12 @@ describe("Ficha de cargo y de transacción VirtualPOS", () => {
   it("cargo pendiente: ficha, acción «Cancelar en VP» y relaciones", async () => {
     const app = mountApp("/virtualpos/cargos/chg-1", [listHandler, ["GET", "/api/v1/staging/virtualpos/charges/chg-1", chargeDetail]]);
     await appReady();
-    expect(await screen.findByText("FICHA DEL CARGO")).toBeTruthy();
+    expect(await screen.findByText("Identificadores")).toBeTruthy();
     expect(app.exact("GET", "/api/v1/staging/virtualpos/charges/chg-1")).toHaveLength(1);
     expect(screen.getByText("VIRTUALPOS / CARGO")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Cancelar en VP" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Reintentar en VP" })).toBeNull();
-    expect(screen.getByText("RELACIONES")).toBeTruthy();
+    expect(screen.getByText("Relaciones")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Persona1 Sintética" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "pay-1" })).toBeTruthy();
     await listSettled();
@@ -147,7 +147,7 @@ describe("Ficha de cargo y de transacción VirtualPOS", () => {
     resetApp();
     mountApp("/virtualpos/cargos/chg-2", [listHandler, ["GET", "/api/v1/staging/virtualpos/charges/chg-2", rejected]], { permissions: ["dashboard.view", "virtualpos.charges.view"] });
     await appReady();
-    await screen.findByText("FICHA DEL CARGO");
+    await screen.findByText("Identificadores");
     expect(screen.queryByRole("button", { name: "Reintentar en VP" })).toBeNull();
   });
 

@@ -108,7 +108,7 @@ describe("Cargos VirtualPOS: consulta ejecutiva", () => {
     await screen.findByRole("button", { name: "Ver cargo chg-1" });
     resolve!(detail[2]);
     await waitFor(() => expect(screen.getByRole("button", { name: "Ver cargo chg-1" })).toHaveFocus());
-    expect(screen.queryByText("FICHA DEL CARGO")).toBeNull();
+    expect(screen.queryByText("Identificadores")).toBeNull();
     expect(window.location.pathname).toBe("/virtualpos/cargos");
   });
 
