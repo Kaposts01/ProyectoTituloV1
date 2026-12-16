@@ -131,9 +131,10 @@ export function SummaryView({ can = noPermissions, onOpenPath }: { can?: (permis
           ) : null}
           {shown.channels.length > 0 ? <SummaryKpiGrid summary={shown} onDetail={showDetail} selectedDetail={detail} detail={detail
             ? <SummaryMetricDetail summary={shown} metric={detail} can={can} onClose={closeDetail} onOpenPath={onOpenPath} />
-            : <div id="summary-metric-detail" hidden />}
-            review={<SummaryActions summary={shown} health={health} healthReady={healthReady} can={can} onOpenPath={onOpenPath} onDetail={showDetail} />} /> : null}
+            : <div id="summary-metric-detail" hidden />} /> : null}
           {empty || shown.channels.length === 0 ? null : <SummaryCharts summary={shown} tchDataDate={tchDataDate(health)} />}
+          {/* Los avisos van al final, después de los gráficos (pedido del 16/12). */}
+          {shown.channels.length > 0 ? <SummaryActions summary={shown} health={health} healthReady={healthReady} can={can} onOpenPath={onOpenPath} onDetail={showDetail} /> : null}
         </>
       ) : null}
     </main>

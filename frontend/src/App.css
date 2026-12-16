@@ -1016,9 +1016,6 @@ td.num { text-align: right; }
 .portfolio-page > .recovery-tabs button { padding: 6px 12px; }
 .member-identity-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 6px 0; color: var(--text-2); font-size: 12px; }
 .member-identity-note p { margin: 0; line-height: 1.4; }
-.member-identity-note > details { min-width: 0; }
-.member-identity-note summary { cursor: pointer; padding: 4px 0; }
-.member-identity-note details[open] { flex-basis: 100%; }
 .member-open-label { display: block; font: inherit; font-size: 11px; color: var(--link-color); text-decoration: underline; text-underline-offset: 2px; }
 .member-loading { padding: 8px 0; color: var(--text-1); }
 .member-detail-heading { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 12px; }

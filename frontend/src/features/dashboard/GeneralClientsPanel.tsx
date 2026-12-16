@@ -110,7 +110,7 @@ export function GeneralClientsPanel({ general, setError, can, onOpenPath }: { ge
         </>}
         actions={<ExportButton entity="clientes" canal={generalClientChannel || undefined} ignoredFilters={generalClientStatus ? [generalClientStatus === "active" ? "estado: con suscripción activa" : "estado: sin suscripción activa"] : []} params={exportTarget.params} window={{ offset: generalClientOffset, limit: 50 }} canPii={can?.("export.pii")} notes={["El archivo lista un registro por canal, no uno por RUT: sus filas pueden diferir de las de la pantalla."]} />}
       />
-      <aside className="member-identity-note"><p>Agrupación por RUT · Identidad sin confirmar</p><details><summary>Qué significa</summary><p>Agrupado por RUT <strong>no verificado</strong>: un RUT compartido entre canales se agrupa, pero no confirma que corresponda a la misma persona. La identidad centralizada sigue pendiente.</p></details></aside>
+      <aside className="member-identity-note"><p>Agrupación por RUT · Identidad sin confirmar</p></aside>
       {opening ? <p className="member-loading" role="status" aria-live="polite">Abriendo ficha de {selectedMember?.name || "socio"}…</p> : null}
       {detailError ? <div className="error-message" role="alert"><p>{detailError}</p><button className="secondary-button" type="button" onClick={() => { if (selectedMember) void openMember(selectedMember); }}>Reintentar ficha</button></div> : null}
       {generalClientDetail ? (

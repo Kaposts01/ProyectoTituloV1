@@ -81,14 +81,15 @@ const client = (n: number) => ({ rut: `1111111${n}-1`, name: `Persona Sintética
 describe("Clientes consolidados (/central/clientes)", () => {
   const list = { items: [client(1), client(2)], total: 250, offset: 0, limit: 50 };
 
-  it("UX-10: filtros de canal y estado van a la API, el canal al Exportar y se avisa que el RUT no está verificado", async () => {
+  it("UX-10: filtros de canal y estado van a la API, el canal al Exportar y se avisa que la identidad está sin confirmar", async () => {
     const app = mountApp("/central/clientes", [
       ["GET", "/api/v1/staging/dashboard/general/clients", list],
       ["GET", "/api/v1/export/clientes/count", { entity: "clientes", rows: 3, canales: [], include_pii: false }],
     ]);
     await appReady();
     await screen.findByRole("button", { name: "11.111.111-1" });
-    expect(screen.getByText(/no verificado/)).toBeTruthy();
+    expect(screen.getByText("Agrupación por RUT · Identidad sin confirmar")).toBeTruthy();
+    expect(screen.queryByText("Qué significa")).toBeNull();
     fireEvent.change(screen.getByLabelText("Canal de los socios"), { target: { value: "tch" } });
     fireEvent.change(screen.getByLabelText("Estado de los socios"), { target: { value: "active" } });
     await waitFor(() => {
