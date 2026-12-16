@@ -84,7 +84,7 @@ export function GeneralClientsPanel({ general, setError, can, onOpenPath }: { ge
     { id: "origins", label: "Plataforma de origen", cell: (client) => client.origins.map((origin) => label("channel", origin)).join(" · ") },
     { id: "active", label: "Suscripciones activas", cell: (client) => client.active_origins.map((origin) => label("channel", origin)).join(" · ") || "—" },
   ];
-  return (
+  return <>
     <section className="panel">
       <div className="panel-heading sr-only"><div><p className="eyebrow">Cartera</p><h3>Listado de socios</h3></div></div>
       <PortfolioFilters searchLabel="Buscar socios" placeholder="Nombre, RUT, correo o teléfono" query={generalClientQuery} busy={generalClientsLoading}
@@ -110,19 +110,18 @@ export function GeneralClientsPanel({ general, setError, can, onOpenPath }: { ge
         </>}
         actions={<ExportButton entity="clientes" canal={generalClientChannel || undefined} ignoredFilters={generalClientStatus ? [generalClientStatus === "active" ? "estado: con suscripción activa" : "estado: sin suscripción activa"] : []} params={exportTarget.params} window={{ offset: generalClientOffset, limit: 50 }} canPii={can?.("export.pii")} notes={["El archivo lista un registro por canal, no uno por RUT: sus filas pueden diferir de las de la pantalla."]} />}
       />
-      <aside className="member-identity-note"><p>Agrupación por RUT · Identidad sin confirmar</p></aside>
+      {generalClientDetail ? null : <aside className="member-identity-note"><p>Agrupación por RUT · Identidad sin confirmar</p></aside>}
       {opening ? <p className="member-loading" role="status" aria-live="polite">Abriendo ficha de {selectedMember?.name || "socio"}…</p> : null}
       {detailError ? <div className="error-message" role="alert"><p>{detailError}</p><button className="secondary-button" type="button" onClick={() => { if (selectedMember) void openMember(selectedMember); }}>Reintentar ficha</button></div> : null}
-      {generalClientDetail ? (
-        <MemberDetail member={selectedMember} detail={generalClientDetail} can={can} onOpenPath={onOpenPath} onClose={closeMember} />
-      ) : <>
+      {generalClientDetail ? null : <>
         <PortfolioTable view="members" caption="socios" columns={columns} rows={generalClients?.items ?? []} rowKey={(row) => row.rut}
           loading={generalClientsLoading} error={generalClientsError} forbidden={generalClientsForbidden} onRetry={reloadGeneralClients}
           filtered={chips.length > 0} onClear={clearAll} />
         {generalClients ? <UnifiedPagination offset={generalClientOffset} limit={generalClients.limit} total={generalClients.total}
           shown={generalClients.items.length} onOffset={setGeneralClientOffset} loading={generalClientsLoading} /> : null}
       </>}
-
     </section>
-  );
+    {/* La ficha va fuera del panel: sus bloques son tarjetas y DESIGN.md pide no anidarlas. */}
+    {generalClientDetail ? <MemberDetail member={selectedMember} detail={generalClientDetail} can={can} onOpenPath={onOpenPath} onClose={closeMember} /> : null}
+  </>;
 }

@@ -1018,15 +1018,43 @@ td.num { text-align: right; }
 .member-identity-note p { margin: 0; line-height: 1.4; }
 .member-open-label { display: block; font: inherit; font-size: 11px; color: var(--link-color); text-decoration: underline; text-underline-offset: 2px; }
 .member-loading { padding: 8px 0; color: var(--text-1); }
-.member-detail-heading { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 12px; }
-.member-detail-heading h2 { margin: 0; font-size: 20px; }
-.member-detail-heading p { margin: 6px 0; }
-.member-identity-note { color: var(--text-2); font-size: 13px; font-weight: 500; white-space: nowrap; }
-.member-detail-heading h2:focus { outline: 2px solid var(--color-accent); outline-offset: 3px; }
-.member-related { margin: 18px 0; }
-.member-related h3 { margin: 0 0 8px; font-size: 15px; }
+/* Ficha del socio: un bloque por tipo de información (persona, suscripciones, cobros y pagos). */
+.member-detail { display: grid; gap: 12px; margin: 12px 0; min-width: 0; }
+.member-card { --member-accent: var(--color-accent); min-width: 0; overflow: hidden; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 1px 3px var(--shadow-card); }
+.member-card-subscriptions { --member-accent: var(--series-1); }
+.member-card-charges { --member-accent: var(--series-4); }
+.member-card-transactions { --member-accent: var(--series-3); }
+.member-card-icon { display: inline-grid; flex: none; place-items: center; width: 30px; height: 30px; border-radius: 6px; color: var(--member-accent); background: color-mix(in srgb, var(--member-accent) 12%, var(--bg-surface)); }
+.member-card-icon svg { width: 18px; height: 18px; }
+.member-card-person { padding: 16px; }
+.member-detail-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.member-detail-heading .member-card-icon { width: 40px; height: 40px; }
+.member-detail-heading .member-card-icon svg { width: 22px; height: 22px; }
+.member-detail-heading h2 { display: flex; flex: 1 1 240px; max-width: none; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; margin: 0; font-size: 20px; overflow-wrap: anywhere; }
+.member-detail-heading h2:focus { outline: none; }
+.member-detail-heading h2:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.member-facts { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 14px 0 6px; padding-top: 14px; border-top: 1px solid var(--border-subtle); }
+.member-facts dt { margin-bottom: 3px; color: var(--text-label); font-size: 12px; }
+.member-facts dd { margin: 0; color: var(--text-1); font-size: 15px; font-weight: 600; }
+.member-card-head { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--bg-filter); border-bottom: 1px solid var(--border); }
+.member-card-head h3 { margin: 0; font-size: 15px; }
+.member-count { min-width: 24px; padding: 2px 8px; border-radius: 9999px; color: var(--chip-none-text); background: var(--chip-none-bg); font-size: 12px; font-weight: 600; text-align: center; }
 .member-related .table-wrap { max-height: 45vh; overflow: auto; }
-.member-related .muted-copy { font-size: 12px; }
+.member-related table { min-width: 560px; table-layout: fixed; }
+.member-related th:nth-child(1), .member-related th:nth-child(2) { width: 24%; }
+.member-related th:nth-child(3) { width: 22%; }
+.member-related th, .member-related td { padding: 10px 16px; }
+.member-related th.num { text-align: right; }
+.member-related tbody tr:last-child td { border-bottom: 0; }
+.member-related .record-link { color: var(--link-color); }
+.member-card-empty, .member-card-note { margin: 0; padding: 14px 16px; color: var(--text-2); font-size: 13px; }
+.member-card-note { padding: 8px 16px; border-top: 1px solid var(--border-subtle); font-size: 12px; }
+.member-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 9999px; font-size: 12px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.member-chip::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.member-chip-ok { color: var(--chip-ok-text); background: var(--chip-ok-bg); }
+.member-chip-off { color: var(--chip-off-text); background: var(--chip-off-bg); }
+.member-chip-none { color: var(--chip-none-text); background: var(--chip-none-bg); }
+.member-chip-identity { color: var(--warn-text); background: var(--warn-bg); letter-spacing: 0; }
 .member-record-ids { font-size: 12px; color: var(--text-2); overflow-wrap: anywhere; }
 .member-record-ids summary { padding: 8px 0; cursor: pointer; }
 .member-record-ids p { margin: 4px 0; line-height: 1.5; }
