@@ -1,4 +1,4 @@
-import { tryLabel } from "../../i18n/label";
+import { labelOr, tryLabel } from "../../i18n/label";
 import { parseRoute } from "../../routes";
 import { resourcePermission } from "../../navigation";
 
@@ -22,6 +22,14 @@ export function StatusText({ value }: { value: string | null | undefined }) {
   if (value === null || value === undefined || String(value).trim() === "") return <>—</>;
   const known = tryLabel("status", value) ?? tryLabel("tchStatus", value);
   return known ? <>{known}</> : <span className="mono" data-raw-text>{String(value).trim()}</span>;
+}
+
+const secondaryTone = (value: string | null | undefined) =>
+  value === "cobrable" ? "green" : value === "incobrable" ? "orange" : value === "inactiva" ? "gray" : "blue";
+
+/** Estado secundario de una suscripción (cobrable, incobrable, inactiva o nunca cobrada). */
+export function SecondaryStatusBadge({ value }: { value: string | null | undefined }) {
+  return value ? <span className={`badge badge-${secondaryTone(value)}`}>{labelOr("secondaryStatus", value, "—")}</span> : <>—</>;
 }
 
 export function money(amount: string | number | null | undefined, currency: string | null | undefined): string {

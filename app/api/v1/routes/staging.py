@@ -916,8 +916,54 @@ def _member_exists(db: Session, rut: str) -> bool:
     return found is not None or db.scalar(select(TchClient.id).where(_rut_key_sql(TchClient.rut) == key).limit(1)) is not None
 
 
-def _general_client_detail(db: Session, rut: str) -> dict[str, Any]:
-    """Ficha de Socio por RUT normalizado con paneles por canal; filtra EN SQL (antes recorria todas las tablas)."""
+def _channel(source: str) -> str:
+    return "virtualpos" if source.startswith("virtualpos") else source
+
+
+# Permiso que habilita ver correo y telefono de cada canal en la ficha del socio (el mismo de su listado de clientes).
+_CONTACT_PERMISSIONS = {
+    "virtualpos": "virtualpos.clients.view", "toku": "toku.customers.view", "payku": "payku.clients.view", "tch": "tch.clientes.view",
+}
+
+
+def _contact_channels(user: User) -> set[str] | None:
+    """Canales cuyo contacto puede ver el usuario; None = sin restriccion (handlers llamados directo en pruebas)."""
+    if not isinstance(user, User):
+        return None
+    codes = permission_codes(user)
+    return {channel for channel, code in _CONTACT_PERMISSIONS.items() if code in codes}
+
+
+def _member_last_paid(db: Session, subscriptions: list[Any], charges: list[Any], tch_transactions: list[Any]) -> dict[tuple[str, str], str]:
+    """Ultimo cobro pagado por suscripcion, con la misma fuente por canal que el listado de Suscripciones."""
+    dates = [
+        ((item.source, item.subscription_external_id), item.charge_date)
+        for item in charges
+        if item.source not in {"payku", "tch"} and (item.status or "").lower() in _PAID_STATUSES_GEN
+    ]
+    dates += [(("tch", str(item.file_number)), item.charge_date) for item in tch_transactions if (item.status or "").lower() in _PAID_STATUSES_GEN]
+    payku_ids = [item.external_id for item in subscriptions if item.source == "payku"]
+    if payku_ids:
+        dates += [
+            (("payku", subscription_id), paid_at)
+            for subscription_id, paid_at in db.execute(
+                select(PkTx.subscription_id, func.max(PkTx.created_at_api))
+                .where(PkTx.subscription_id.in_(payku_ids), func.lower(PkTx.status) == "success")
+                .group_by(PkTx.subscription_id)
+            )
+        ]
+    latest: dict[tuple[str, str], str] = {}
+    for key, value in dates:
+        if value and str(value) > latest.get(key, ""):
+            latest[key] = str(value)
+    return latest
+
+
+def _general_client_detail(db: Session, rut: str, contact_channels: set[str] | None = None) -> dict[str, Any]:
+    """Ficha de Socio por RUT normalizado con paneles por canal; filtra EN SQL (antes recorria todas las tablas).
+
+    `contact_channels` limita de que canales se entrega correo y telefono (None = todos).
+    """
     key = _rut_key(rut)
     clients = db.scalars(select(CClient).where(_rut_key_sql(CClient.social_id) == key)).all() if key else []
     tch_clients = db.scalars(select(TchClient).where(_rut_key_sql(TchClient.rut) == key)).all() if key else []
@@ -934,7 +980,43 @@ def _general_client_detail(db: Session, rut: str) -> dict[str, Any]:
     payments = db.scalars(select(CPayment).where(or_(*payment_filters))).all() if payment_filters else []
     file_numbers = [item.file_number for item in tch_subscriptions]
     tch_transactions = db.scalars(select(TchTransaction).where(TchTransaction.file_number.in_(file_numbers))).all() if file_numbers else []
-    return {"rut": rut, "clients": [{"portal": _portal(item.source), "id_cliente": str(item.id), "external_id": item.external_id} for item in clients] + [{"portal": "TCH", "id_cliente": str(item.id), "external_id": item.rut} for item in tch_clients], "subscriptions": [{"portal": _portal(item.source), "id_subscription": str(item.id), "external_id": item.external_id, "status": item.status} for item in subscriptions] + [{"portal": "TCH", "id_subscription": str(item.id), "external_id": str(item.file_number), "status": item.status} for item in tch_subscriptions], "charges": [{"portal": _portal(item.source), "id_cargo": str(item.id), "external_id": item.external_id, "status": item.status, "amount": item.amount} for item in charges], "transactions": [{"portal": _portal(item.source), "id_transaccion": str(item.id), "external_id": item.external_id, "status": item.status, "amount": item.amount} for item in payments] + [{"portal": "TCH", "id_transaccion": str(item.id), "external_id": str(item.file_number), "status": item.status, "amount": item.amount} for item in tch_transactions]}
+    # TCH tambien se consolida en las tablas centralizadas: se omite la copia de lo que ya aporta su tabla propia.
+    tch_ruts, tch_files = {item.rut for item in tch_clients}, {str(number) for number in file_numbers}
+    clients = [item for item in clients if item.source != "tch" or item.external_id not in tch_ruts]
+    subscriptions = [item for item in subscriptions if item.source != "tch" or item.external_id not in tch_files]
+    last_paid = _member_last_paid(db, subscriptions, charges, tch_transactions)
+
+    def contact(source: str, email: str | None, phone: str | None) -> dict[str, str | None]:
+        allowed = contact_channels is None or source in contact_channels
+        return {"email": (email or "").strip() or None if allowed else None, "phone": (phone or "").strip() or None if allowed else None}
+
+    return {
+        "rut": rut,
+        "clients": [
+            {"portal": _portal(item.source), "id_cliente": str(item.id), "external_id": item.external_id, **contact(_channel(item.source), item.email, item.phone_number)}
+            for item in clients
+        ] + [
+            {"portal": "TCH", "id_cliente": str(item.id), "external_id": item.rut, **contact("tch", item.email, item.phone)}
+            for item in tch_clients
+        ],
+        "subscriptions": [
+            {"portal": _portal(item.source), "id_subscription": str(item.id), "external_id": item.external_id, "status": item.status,
+             "secondary_status": _secondary_status(item.status or "", last_paid.get((item.source, item.external_id)))}
+            for item in subscriptions
+        ] + [
+            {"portal": "TCH", "id_subscription": str(item.id), "external_id": str(item.file_number), "status": item.status,
+             "secondary_status": _secondary_status(item.status or "", last_paid.get(("tch", str(item.file_number))))}
+            for item in tch_subscriptions
+        ],
+        "charges": [{"portal": _portal(item.source), "id_cargo": str(item.id), "external_id": item.external_id, "status": item.status, "amount": item.amount} for item in charges],
+        "transactions": [
+            {"portal": _portal(item.source), "id_transaccion": str(item.id), "external_id": item.external_id, "status": item.status, "amount": item.amount}
+            for item in payments
+        ] + [
+            {"portal": "TCH", "id_transaccion": str(item.id), "external_id": str(item.file_number), "status": item.status, "amount": item.amount}
+            for item in tch_transactions
+        ],
+    }
 
 
 def _staging_filter(source: str, resource_type: str, filter_field: str, query: str):
@@ -3718,10 +3800,14 @@ def general_subscriptions(
 
 
 @router.get("/dashboard/general/clients/{rut}", dependencies=[Depends(require_permissions("dashboard.view"))], tags=["Staging"])
-def general_client_detail(rut: str, db: Session = Depends(get_db)) -> dict[str, Any]:  # noqa: B008
+def general_client_detail(
+    rut: str,
+    db: Session = Depends(get_db),  # noqa: B008
+    current_user: User = Depends(get_current_user),  # noqa: B008
+) -> dict[str, Any]:
     if not _member_exists(db, rut):
         raise HTTPException(status_code=404, detail={"code": "client_not_found", "message": "Cliente no encontrado."})
-    return _general_client_detail(db, rut)
+    return _general_client_detail(db, rut, _contact_channels(current_user))
 
 
 @router.get("/{source}/{resource_type}/{external_id}", tags=["Staging"])
