@@ -4,13 +4,21 @@ import type { RecoveryResponse, RecoveryRow } from "../shared/types";
 import { recoveryNestedValue, recoveryRowKey, recoveryValue } from "../shared/utils";
 import { useEnabledChannels } from "../shared/environment";
 import { RECOVERY_CHANNELS, enabledAccounts, type RecoveryChannelId } from "./recoveryChannels";
+import { labelOr } from "../../i18n/label";
+import { RecoveryEmpty, RecoveryField, RecoveryFilters, RecoveryResults, RecoveryViews } from "./RecoveryLayout";
 import { RecoveryTable } from "./RecoveryTable";
 import {
-  EMPTY_FILTERS, canExport, exportTarget, listPath, tabAcceptsFilters,
+  EMPTY_FILTERS, canExport, exportTarget, filtersToParams, listPath, tabAcceptsFilters,
   type RecoveryFilterValues, type RecoveryGroup, type RecoveryQueryState, type RecoveryTab,
 } from "./recoveryQuery";
 
 const TAB_LABELS: Record<RecoveryTab, string> = { cancelled: "Socios cancelados", retry: "Cargos reintentables", history: "Historial de reintentos", card: "Tarjetas por vencer" };
+const TAB_HINTS: Record<RecoveryTab, string> = {
+  cancelled: "Suscripciones que dejaron de cobrarse, para volver a contactar al socio.",
+  retry: "Cobros rechazados que se pueden volver a intentar.",
+  history: "Reintentos ya solicitados y su resultado.",
+  card: "Socios que necesitan cambiar su tarjeta: genera el enlace y envíaselo.",
+};
 const GROUP_LABELS: Record<RecoveryGroup, string> = { inactiva: "Inactivas", incobrable: "Incobrables", nunca_cobrado: "Nunca cobrado" };
 const SECONDARY_LABELS: Record<string, string> = { inactiva: "Inactiva", incobrable: "Incobrable", nunca_cobrado: "Nunca cobrado", cobrable: "Cobrable" };
 const PAGE_SIZE = 50;
@@ -136,77 +144,70 @@ export function RecoveryPanel({ channel, can, embedded = false }: Props) {
   const dateLabelFrom = tab === "cancelled" && group === "inactiva" ? "Canceladas desde" : tab === "cancelled" ? "Inicio desde" : "Desde";
   const dateLabelTo = tab === "cancelled" && group === "inactiva" ? "Canceladas hasta" : tab === "cancelled" ? "Inicio hasta" : "Hasta";
   const showRejectionFilters = tab === "retry" || tab === "card";
+  // Solo cuentan los filtros que esta vista envía al backend.
+  const activeCount = [...filtersToParams(tab, group, filters).keys()].filter((key) => key !== "group" && key !== "bucket").length;
 
   const body = (
     <>
-      <div className="recovery-tabs" role="tablist" aria-label="Vistas de recuperación">
-        {(Object.keys(TAB_LABELS) as RecoveryTab[]).map((key) => (
-          <button key={key} role="tab" aria-selected={tab === key} className={tab === key ? "active" : ""} onClick={() => { setTab(key); resetResults(); }}>
-            {TAB_LABELS[key]}
-          </button>
-        ))}
-      </div>
-      {tab === "cancelled" ? (
-        <div className="recovery-tabs" role="tablist" aria-label="Grupo de socios" style={{ marginTop: "8px", gap: "6px" }}>
-          {(Object.keys(GROUP_LABELS) as RecoveryGroup[]).map((key) => (
-            <button key={key} role="tab" aria-selected={group === key} className={group === key ? "active" : ""} style={{ fontSize: "13px", padding: "5px 12px" }} onClick={() => { setGroup(key); setRows(null); setApplied(null); setOffset(0); setError(null); }}>
-              {GROUP_LABELS[key]}
-            </button>
-          ))}
-        </div>
-      ) : null}
-      <div className="recovery-controls">
-        {tab !== "card" ? <>
-          <label>{dateLabelFrom}<input type="date" value={filters.dateFrom} onChange={(event) => setFilter("dateFrom", event.target.value)} /></label>
-          <label>{dateLabelTo}<input type="date" value={filters.dateTo} onChange={(event) => setFilter("dateTo", event.target.value)} /></label>
-        </> : null}
-        {tabAcceptsFilters(tab) ? <>
-          <label>Cuenta
-            <select value={filters.account} onChange={(event) => setFilter("account", event.target.value)}>
-              <option value="">Todas las cuentas</option>
-              {accounts.map((account) => <option key={account.value} value={account.value}>{account.label}</option>)}
-            </select>
-          </label>
-          <label>Monto mínimo<input className="mono" type="number" min="0" inputMode="numeric" placeholder="Sin mínimo" value={filters.minAmount} onChange={(event) => setFilter("minAmount", event.target.value)} /></label>
-          <label>Monto máximo<input className="mono" type="number" min="0" inputMode="numeric" placeholder="Sin máximo" value={filters.maxAmount} onChange={(event) => setFilter("maxAmount", event.target.value)} /></label>
-        </> : null}
-        {showRejectionFilters ? <>
-          <label>Código de rechazo<input className="mono" type="text" maxLength={100} placeholder="Ej.: -8" value={filters.rejectionCode} onChange={(event) => setFilter("rejectionCode", event.target.value)} /></label>
-          <label>Estado secundario
-            <select value={filters.secondaryStatus} onChange={(event) => setFilter("secondaryStatus", event.target.value)}>
-              <option value="">Todos los estados</option>
-              {Object.entries(SECONDARY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </select>
-          </label>
-          <label>Rechazo desde<input type="date" value={filters.rejectedFrom} onChange={(event) => setFilter("rejectedFrom", event.target.value)} /></label>
-          <label>Rechazo hasta<input type="date" value={filters.rejectedTo} onChange={(event) => setFilter("rejectedTo", event.target.value)} /></label>
-        </> : null}
-        <button className="primary-button" onClick={() => void load(0)} disabled={loading}>{loading ? "Cargando..." : "Buscar"}</button>
-        {tab === "retry" && selected.size > 0 && can(config.retryPermission) ? <button className="primary-button" onClick={() => void retryMany()} disabled={submitting}>{submitting ? "Solicitando..." : `Reintentar seleccionados (${selected.size})`}</button> : null}
-      </div>
-      {showExport && rows ? (
-        <div className="recovery-export">
-          <button className="secondary-button" onClick={() => void exportCsv()}>Exportar CSV (<span className="mono">{rows.total.toLocaleString("es-CL")}</span> filas)</button>
-          <p className="muted-copy">{can("export.pii") ? "El archivo contiene datos personales (RUT, nombre, correo y teléfono)." : "El archivo no incluye datos personales: exportarlos requiere el permiso de exportar datos personales."} La exportación queda registrada en la auditoría.</p>
-        </div>
-      ) : null}
-      {error ? <p className="error-message">{error}</p> : null}
-      {notice ? <p className="success-message">{notice}</p> : null}
+      <section className="panel recovery-search" aria-label="Búsqueda">
+        <RecoveryViews label="Vistas de recuperación" options={(Object.keys(TAB_LABELS) as RecoveryTab[]).map((id) => ({ id, label: TAB_LABELS[id] }))}
+          value={tab} onChange={(key) => { setTab(key); resetResults(); }} hint={TAB_HINTS[tab]} />
+        {tab === "cancelled" ? (
+          <RecoveryViews small label="Grupo de socios" options={(Object.keys(GROUP_LABELS) as RecoveryGroup[]).map((id) => ({ id, label: GROUP_LABELS[id] }))}
+            value={group} onChange={(key) => { setGroup(key); setRows(null); setApplied(null); setOffset(0); setError(null); }} />
+        ) : null}
+        <RecoveryFilters loading={loading} onSearch={() => void load(0)} activeCount={activeCount} onClear={() => setFilters(EMPTY_FILTERS)}>
+          {tab !== "card" ? <>
+            <RecoveryField label={dateLabelFrom}><input type="date" value={filters.dateFrom} onChange={(event) => setFilter("dateFrom", event.target.value)} /></RecoveryField>
+            <RecoveryField label={dateLabelTo}><input type="date" value={filters.dateTo} onChange={(event) => setFilter("dateTo", event.target.value)} /></RecoveryField>
+          </> : null}
+          {showRejectionFilters ? <>
+            <RecoveryField label="Rechazo desde"><input type="date" value={filters.rejectedFrom} onChange={(event) => setFilter("rejectedFrom", event.target.value)} /></RecoveryField>
+            <RecoveryField label="Rechazo hasta"><input type="date" value={filters.rejectedTo} onChange={(event) => setFilter("rejectedTo", event.target.value)} /></RecoveryField>
+          </> : null}
+          {tabAcceptsFilters(tab) ? <>
+            <RecoveryField label="Cuenta">
+              <select value={filters.account} onChange={(event) => setFilter("account", event.target.value)}>
+                <option value="">Todas las cuentas</option>
+                {accounts.map((account) => <option key={account.value} value={account.value}>{labelOr("channel", account.value, account.label)}</option>)}
+              </select>
+            </RecoveryField>
+          </> : null}
+          {showRejectionFilters ? <>
+            <RecoveryField label="Estado secundario">
+              <select value={filters.secondaryStatus} onChange={(event) => setFilter("secondaryStatus", event.target.value)}>
+                <option value="">Todos los estados</option>
+                {Object.entries(SECONDARY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+            </RecoveryField>
+            <RecoveryField label="Código de rechazo"><input className="mono" type="text" maxLength={100} placeholder="Ej.: -8" value={filters.rejectionCode} onChange={(event) => setFilter("rejectionCode", event.target.value)} /></RecoveryField>
+          </> : null}
+          {tabAcceptsFilters(tab) ? <>
+            <RecoveryField label="Monto mínimo"><input className="mono" type="number" min="0" inputMode="numeric" placeholder="Sin mínimo" value={filters.minAmount} onChange={(event) => setFilter("minAmount", event.target.value)} /></RecoveryField>
+            <RecoveryField label="Monto máximo"><input className="mono" type="number" min="0" inputMode="numeric" placeholder="Sin máximo" value={filters.maxAmount} onChange={(event) => setFilter("maxAmount", event.target.value)} /></RecoveryField>
+          </> : null}
+        </RecoveryFilters>
+      </section>
+      {error ? <p className="error-message" role="alert">{error}</p> : null}
+      {notice ? <p className="success-message" role="status">{notice}</p> : null}
       {cardLink ? <p className="success-message">Enlace: <a href={cardLink} target="_blank" rel="noreferrer">Abrir cambio de tarjeta</a></p> : null}
-      {rows && applied ? <>
-        <RecoveryTable
-          tab={applied.tab} group={applied.group} items={rows.items} selected={selected} submitting={submitting}
-          canRetry={can(config.retryPermission)} canChangeCard={can(config.cardChangePermission)}
-          onToggle={(key, checked) => setSelected((current) => { const next = new Set(current); if (checked) next.add(key); else next.delete(key); return next; })}
-          onToggleAll={(checked) => setSelected(checked ? new Set(rows.items.map(recoveryRowKey)) : new Set())}
-          onRetry={(item) => void retryOne(item)} onCardLink={(item) => void createCardLink(item)}
-        />
-        <div className="recovery-pagination">
-          <button className="secondary-button" disabled={offset === 0 || loading} onClick={() => void load(Math.max(0, offset - PAGE_SIZE), applied)}>Anterior</button>
-          <span className="mono">{rows.total ? `${offset + 1}-${Math.min(offset + rows.limit, rows.total)} de ${rows.total}` : "0 registros"}</span>
-          <button className="secondary-button" disabled={offset + rows.limit >= rows.total || loading} onClick={() => void load(offset + rows.limit, applied)}>Siguiente</button>
-        </div>
-      </> : !loading ? <p className="muted-copy">Elige la vista y los filtros (opcionales) y pulsa «Buscar» para ver los registros.</p> : null}
+      {rows && applied ? (
+        <RecoveryResults label={applied.tab === "cancelled" ? `${TAB_LABELS.cancelled} · ${GROUP_LABELS[applied.group]}` : TAB_LABELS[applied.tab]}
+          total={rows.total} offset={offset} limit={rows.limit} shown={rows.items.length} loading={loading} onOffset={(next) => void load(next, applied)}
+          actions={<>
+            {tab === "retry" && selected.size > 0 && can(config.retryPermission) ? <button type="button" className="primary-button" onClick={() => void retryMany()} disabled={submitting}>{submitting ? "Solicitando..." : `Reintentar seleccionados (${selected.size})`}</button> : null}
+            {showExport ? <button type="button" className="secondary-button" onClick={() => void exportCsv()}>Exportar CSV (<span className="mono">{rows.total.toLocaleString("es-CL")}</span> filas)</button> : null}
+          </>}
+          note={showExport ? <>{can("export.pii") ? "El archivo contiene datos personales (RUT, nombre, correo y teléfono)." : "El archivo no incluye datos personales: exportarlos requiere el permiso de exportar datos personales."} La exportación queda registrada en la auditoría.</> : null}>
+          <RecoveryTable
+            tab={applied.tab} group={applied.group} items={rows.items} selected={selected} submitting={submitting}
+            canRetry={can(config.retryPermission)} canChangeCard={can(config.cardChangePermission)}
+            onToggle={(key, checked) => setSelected((current) => { const next = new Set(current); if (checked) next.add(key); else next.delete(key); return next; })}
+            onToggleAll={(checked) => setSelected(checked ? new Set(rows.items.map(recoveryRowKey)) : new Set())}
+            onRetry={(item) => void retryOne(item)} onCardLink={(item) => void createCardLink(item)}
+          />
+        </RecoveryResults>
+      ) : !loading && !error ? <RecoveryEmpty heading="Aún no hay una búsqueda">Elige la vista, agrega filtros si los necesitas y pulsa «Buscar» para ver los registros.</RecoveryEmpty> : null}
     </>
   );
 
