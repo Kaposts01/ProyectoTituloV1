@@ -1,10 +1,9 @@
 import { pageLabels } from "../../pageLabels";
 import { useContext, useEffect, useRef, useState } from "react";
 import { useDebouncedValue } from "../../hooks";
-import { labelOr } from "../../i18n/label";
 import { ExportButton } from "../shared/ExportButton";
 import { ChannelTotals, UnifiedFilterBar, UnifiedPagination } from "./UnifiedControls";
-import { StatusText, canOpenRecordPath, channelText, day, detailPath, money } from "./unifiedDisplay";
+import { SecondaryStatusBadge, StatusText, canOpenRecordPath, channelText, day, detailPath, money } from "./unifiedDisplay";
 import { GENERAL_VIEW_PERMISSIONS, VIEW_PERMISSIONS, canAny, type StatusFacets, type SubscriptionRow, type UnifiedPage } from "./unifiedTypes";
 import { cleanParams, useUnifiedGet } from "./useUnifiedList";
 import { readPortfolioLocation } from "../summary/dashboardContext";
@@ -20,9 +19,6 @@ const FIELDS = [
   { value: "all", label: "Todos los campos" }, { value: "id", label: "ID" }, { value: "rut", label: "RUT" },
   { value: "client", label: "Socio" }, { value: "status", label: "Estado" },
 ];
-
-const secondaryBadge = (value: string | null) =>
-  value === "cobrable" ? "green" : value === "incobrable" ? "orange" : value === "inactiva" ? "gray" : "blue";
 
 /**
  * Suscripciones (UX-08, /central/suscripciones): las de los 4 canales en una tabla paginada en el servidor, con
@@ -72,7 +68,8 @@ export function UnifiedSubscriptionsView({ can, onOpenPath }: { can: (permission
       return row.rut ? (member ? <button type="button" className="text-button" aria-label={`Ver socio ${rutText(row.rut)}`} onClick={member}><Rut value={row.rut} /></button> : <Rut value={row.rut} />) : "—";
     } },
     { id: "status", label: "Estado", cell: (row) => <StatusText value={row.status} /> },
-    { id: "secondary", label: "Estado secundario", initiallyHidden: true, cell: (row) => <span className={`badge badge-${secondaryBadge(row.secondary_status)}`}>{labelOr("secondaryStatus", row.secondary_status, "—")}</span> },
+    // El id cambió de «secondary» al hacerse visible: así se muestra también a quien guardó columnas cuando venía oculta.
+    { id: "secondary_status", label: "Estado secundario", cell: (row) => <SecondaryStatusBadge value={row.secondary_status} /> },
     { id: "last", label: "Último cobro", className: "mono", cell: (row) => day(row.last_charge) },
     { id: "start", label: "Inicio", className: "mono", initiallyHidden: true, cell: (row) => day(row.start_date) },
     { id: "end", label: "Término", className: "mono", initiallyHidden: true, cell: (row) => day(row.end_date) },

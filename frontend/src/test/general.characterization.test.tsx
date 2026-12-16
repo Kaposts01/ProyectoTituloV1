@@ -232,11 +232,9 @@ describe("Suscripciones unificadas (/central/suscripciones)", () => {
     const call = app.exact("GET", "/api/v1/general/subscriptions")[0];
     expect(Object.fromEntries(call.query)).toEqual({ offset: "0", limit: "50" });
     expect(screen.getByRole("heading", { name: "Suscripciones", level: 1 })).toBeTruthy();
-    expect(screen.getAllByRole("columnheader").map((th) => th.textContent)).toEqual(["Canal", "ID", "Socio", "RUT", "Estado", "Último cobro", "Monto"]);
+    expect(screen.getAllByRole("columnheader").map((th) => th.textContent)).toEqual(["Canal", "ID", "Socio", "RUT", "Estado", "Estado secundario", "Último cobro", "Monto"]);
     expect(screen.getByText("CLP $10.000")).toBeTruthy();
     expect(screen.getByText("05-03-2025")).toBeTruthy();
-    fireEvent.click(document.querySelector(".portfolio-columns summary")!);
-    fireEvent.click(screen.getByRole("checkbox", { name: "Mostrar columna Estado secundario" }));
     expect(screen.getByText("Cobrable").className).toContain("badge-green");
     expect(screen.getByText("Inactiva").className).toContain("badge-gray");
     expect(app.exact("GET", "/api/v1/staging/dashboard/general/subscriptions")).toHaveLength(0);

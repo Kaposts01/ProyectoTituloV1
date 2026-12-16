@@ -48,10 +48,11 @@ describe("alertAdapter: detalle de una alerta", () => {
 
 describe("generalClientAdapter: ficha general", () => {
   it.each([
-    ["clients", "id_cliente"], ["subscriptions", "id_subscription"], ["charges", "id_cargo"], ["transactions", "id_transaccion"],
-  ])("%s: %s pasa a internalId", (section, key) => {
+    ["clients", "id_cliente", { email: null, phone: null }], ["subscriptions", "id_subscription", { secondaryStatus: null }],
+    ["charges", "id_cargo", {}], ["transactions", "id_transaccion", {}],
+  ])("%s: %s pasa a internalId", (section, key, extra) => {
     const adapted = adaptGeneralClientDetail({ rut: "11111111-1", [section]: [{ portal: "Toku", [key]: "X-1", external_id: "e1" }] } as never);
-    expect((adapted as unknown as Record<string, unknown[]>)[section]).toEqual([{ portal: "Toku", internalId: "X-1", externalId: "e1", status: null, amount: null }]);
+    expect((adapted as unknown as Record<string, unknown[]>)[section]).toEqual([{ portal: "Toku", internalId: "X-1", externalId: "e1", status: null, amount: null, ...extra }]);
   });
   it("estado y monto se conservan y los ausentes quedan en null; sin datos, secciones vacías", () => {
     const d = adaptGeneralClientDetail({ rut: "r", charges: [{ portal: "VirtualPOS", id_cargo: "G-1", external_id: "g1", status: "pagado", amount: "10000" }] });
