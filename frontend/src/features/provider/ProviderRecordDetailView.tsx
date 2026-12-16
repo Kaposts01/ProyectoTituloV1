@@ -6,7 +6,23 @@ import { fieldValue } from "../shared/display";
 import { text, objectEntries, fieldLabel, providerRecordHeading, title, resourceTitle } from "../shared/utils";
 import { recurringFieldLabels, providerEditFields, deletableResources } from "../virtualpos/constants";
 import { tokuRelatedColumns } from "../virtualpos/columns";
+import { RecordFields, RecordHero, StatusChip, statusTone, type ProfileField } from "../shared/RecordProfile";
 import { TokuPaymentMethodProfile } from "../toku/TokuPaymentMethodProfile";
+
+/** Suscripciones y cobros: se muestran con cabecera y tarjetas, igual que en VirtualPOS. */
+const CARD_ICONS: Record<string, "subscriptions" | "report" | "charges"> = { subscription: "subscriptions", invoice: "report", transaction: "charges" };
+
+/** Campos de un registro; los objetos (p. ej. «recurring») se abren en un campo por dato. */
+function profileFields(payload: Record<string, unknown>): ProfileField[] {
+  return Object.entries(payload).flatMap(([field, value]) => {
+    const entries = objectEntries(value);
+    if (!entries.length) return [{ key: field, field, label: fieldLabel(field), value: fieldValue(field, value) }];
+    return entries.map(([subField, subValue]) => ({
+      key: `${field}-${subField}`, field: subField, value: fieldValue(subField, subValue),
+      label: field === "recurring" ? `Recurrencia ${recurringFieldLabels[subField] ?? fieldLabel(subField)}` : `${fieldLabel(field)} — ${fieldLabel(subField)}`,
+    }));
+  });
+}
 
 /** Ficha genérica de un registro de Toku o Payku con sus registros relacionados. */
 export function ProviderRecordDetailView({
@@ -25,20 +41,14 @@ export function ProviderRecordDetailView({
   onDeleteRecord: (record: StagingRecord, source: string, resourceType: string) => void;
 }) {
   const { isAdmin } = useDirectCancel();
-  return (
-  <main className="app-shell detail-page">
-    <button
-      className="back-button"
-      onClick={() => showResourceList(providerRecordDetail.record.source as ProviderSource, providerRecordDetail.record.resource_type)}
-    >
-      Volver al listado {title(providerRecordDetail.record.source)}
-    </button>
-    <p className="eyebrow">
-      {title(providerRecordDetail.record.source).toUpperCase()} /{" "}
-      {resourceTitle(providerRecordDetail.record.resource_type).toUpperCase()}
-    </p>
-    <h1>{providerRecordHeading(providerRecordDetail.record)}</h1>
-    <div className="client-detail-actions">
+  const { record } = providerRecordDetail;
+  const { payload } = record;
+  const icon = CARD_ICONS[record.resource_type];
+  const eyebrow = `${title(record.source).toUpperCase()} / ${resourceTitle(record.resource_type).toUpperCase()}`;
+  const fields = profileFields(payload);
+  const hasStatus = payload.status !== undefined && payload.status !== null && payload.status !== "";
+  const hasAmount = payload.amount !== undefined && payload.amount !== null && payload.amount !== "";
+  const actions = <>
       {(providerEditFields[providerRecordDetail.record.source]?.[providerRecordDetail.record.resource_type] ?? []).length > 0 ? (
         <button
           className="edit-button"
@@ -65,36 +75,30 @@ export function ProviderRecordDetailView({
           Eliminar
         </button>
       ) : null}
-    </div>
+  </>;
+  return (
+  <main className={`app-shell detail-page${icon ? " record-page" : ""}`}>
+    <button
+      className="back-button"
+      onClick={() => showResourceList(providerRecordDetail.record.source as ProviderSource, providerRecordDetail.record.resource_type)}
+    >
+      Volver al listado {title(providerRecordDetail.record.source)}
+    </button>
+    {icon ? <RecordHero eyebrow={eyebrow} heading={providerRecordHeading(record)} icon={icon} amount={payload.amount} currency={payload.currency}
+      status={hasStatus ? <StatusChip tone={statusTone(payload.status)}>{fieldValue("status", payload.status)}</StatusChip> : null}>{actions}</RecordHero> : <>
+      <p className="eyebrow">{eyebrow}</p>
+      <h1>{providerRecordHeading(record)}</h1>
+      <div className="client-detail-actions">{actions}</div>
+    </>}
     {providerRecordDetail.record.source === "toku" && providerRecordDetail.record.resource_type === "payment_method" ? (
       <TokuPaymentMethodProfile payload={providerRecordDetail.record.payload} />
+    ) : icon ? (
+      <RecordFields fields={fields.filter((item) => !(["amount", "currency"].includes(item.key) && hasAmount) && !(item.key === "status" && hasStatus))} />
     ) : (
       <section className="panel">
         <p className="eyebrow">FICHA COMPLETA</p>
         <dl className="field-list">
-          {Object.entries(providerRecordDetail.record.payload).flatMap(
-            ([field, value]) => {
-              const entries = objectEntries(value);
-              if (entries.length) {
-                return entries.map(([subField, subValue]) => (
-                  <div key={`${field}-${subField}`}>
-                    <dt>
-                      {field === "recurring"
-                        ? `Recurrencia ${recurringFieldLabels[subField] ?? fieldLabel(subField)}`
-                        : `${fieldLabel(field)} — ${fieldLabel(subField)}`}
-                    </dt>
-                    <dd>{fieldValue(subField, subValue)}</dd>
-                  </div>
-                ));
-              }
-              return [
-                <div key={field}>
-                  <dt>{fieldLabel(field)}</dt>
-                  <dd>{fieldValue(field, value)}</dd>
-                </div>,
-              ];
-            },
-          )}
+          {fields.map((item) => <div key={item.key}><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
         </dl>
       </section>
     )}

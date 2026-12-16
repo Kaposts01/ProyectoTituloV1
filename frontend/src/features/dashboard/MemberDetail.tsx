@@ -4,21 +4,13 @@ import type { GeneralClientDetail } from "./generalClientAdapter";
 import { StatusText, canOpenRecordPath, channelText, detailPath } from "../general/unifiedDisplay";
 import { Rut } from "../shared/RutCell";
 import { NavIcon, type IconName } from "../../components/sidebarIcons";
-import { tryLabel } from "../../i18n/label";
+import { StatusChip, statusTone } from "../shared/RecordProfile";
 
 const SECTIONS: { key: "subscriptions" | "charges" | "transactions"; entity: "subscription" | "charge" | "payment"; heading: string; one: string; icon: IconName }[] = [
   { key: "subscriptions", entity: "subscription", heading: "Suscripciones", one: "suscripción", icon: "subscriptions" },
   { key: "charges", entity: "charge", heading: "Cobros", one: "cobro", icon: "report" },
   { key: "transactions", entity: "payment", heading: "Pagos", one: "pago", icon: "charges" },
 ];
-
-/** Color del estado; el texto siempre va al lado (nunca solo color). Lo que no se reconoce queda neutro. */
-function statusTone(value: string | null): "ok" | "off" | "none" {
-  const text = value ? tryLabel("status", value) ?? "" : "";
-  if (/^(Activ|Pagad|Cobrad|Exitos)/.test(text)) return "ok";
-  if (/^(Impag|Fallid|Rechazad|Con error)/.test(text)) return "off";
-  return "none";
-}
 
 export function MemberDetail({ member, detail, can, onOpenPath, onClose }: {
   member: GeneralClient | null; detail: GeneralClientDetail; can?: (permission: string) => boolean;
@@ -52,7 +44,7 @@ export function MemberDetail({ member, detail, can, onOpenPath, onClose }: {
             {items.map((item) => {
               const path = detailPath(entity, item.portal.toLowerCase(), item.externalId);
               const allowed = path && can && canOpenRecordPath(path, can);
-              return <tr key={`${item.portal}-${item.externalId}`}><td>{channelText(item.portal.toLowerCase())}</td><td><span className={`member-chip member-chip-${statusTone(item.status)}`}><StatusText value={item.status} /></span></td>
+              return <tr key={`${item.portal}-${item.externalId}`}><td>{channelText(item.portal.toLowerCase())}</td><td><StatusChip tone={statusTone(item.status)}><StatusText value={item.status} /></StatusChip></td>
                 <td className="num">{item.amount === null || item.amount === "" ? "—" : Number.isFinite(Number(item.amount)) ? Number(item.amount).toLocaleString("es-CL") : item.amount}</td>
                 <td>{allowed && onOpenPath ? <button className="record-link" type="button" onClick={() => onOpenPath(path)}>{`Ver ${one}`}</button>
                   : <span className="muted-copy">{path ? "Sin acceso a la ficha del canal" : "Detalle no disponible"}</span>}
