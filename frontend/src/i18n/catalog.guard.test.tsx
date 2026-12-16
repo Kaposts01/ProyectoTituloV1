@@ -93,7 +93,7 @@ GUARDED_VIEWS.push(
     name: "ficha de suscripción VirtualPOS (renovación T)",
     path: "/virtualpos/suscripciones/sub-1",
     handlers: [list([]), vpDetail("subscriptions", "sub-1", { subscription: vpSubscription(1), payment_method: null, charges: [vpCharge(1, "pendiente")], charge_total: 1, payments: [], payment_total: 0 })],
-    ready: () => screen.findByText("FICHA DE LA SUSCRIPCIÓN"),
+    ready: () => screen.findByText("Identificadores"),
   },
   { name: "lista de clientes VirtualPOS", path: "/virtualpos/clientes", handlers: [list([vpClient(1)])], permissions: [...ALL_PERMISSIONS, "virtualpos.clients.update"], ready: () => screen.findByRole("button", { name: "Editar" }) },
   { name: "lista de clientes Payku", path: "/payku/clientes", handlers: [list([paykuClient(1)])], ready: () => screen.findByRole("button", { name: "Eliminar" }) },
@@ -181,7 +181,7 @@ GUARDED_VIEWS.push(
     name: "ficha genérica de una suscripción Toku",
     path: "/toku/suscripciones/tsu-1",
     handlers: [list([]), ["GET", "/api/v1/staging/toku/subscription/tsu-1", { record: tokuSubscription(1, { is_active: true, recurring: { status: "ACTIVE", frequency: "monthly", currency: "CLP" } }), related: [] }]],
-    ready: () => screen.findByText("FICHA COMPLETA"),
+    ready: () => screen.findByText("Identificadores"),
   },
   {
     name: "ficha de un medio de pago Toku",

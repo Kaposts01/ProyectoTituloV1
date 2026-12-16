@@ -44,7 +44,7 @@ describe("VirtualPOS: «Cancelar» solo para admin", () => {
     resetApp();
     mountApp("/virtualpos/suscripciones/sub-1", [listHandler, ["GET", "/api/v1/staging/virtualpos/subscriptions/sub-1", subscriptionDetail]], NON_ADMIN);
     await appReady();
-    await screen.findByText("FICHA DE LA SUSCRIPCIÓN");
+    await screen.findByText("Identificadores");
     expect(screen.queryByRole("button", { name: "Cancelar Sub" })).toBeNull();
     expect(screen.getByRole("button", { name: "+ Nuevo cargo" })).toBeTruthy();
     expect(screen.getByTestId("direct-cancel-note").textContent).toContain("«Solicitar baja»");
