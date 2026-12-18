@@ -13,11 +13,12 @@ export function GeneralRecoveryPage({ can }: Props) {
   const current = tabs.find((tab) => tab.id === active) ?? tabs[0] ?? null;
 
   return (
-    <main className="app-shell recovery-page">
+    <main className="app-shell portfolio-page recovery-page">
       <div className="topbar">
         <div>
           <p className="eyebrow">Operación</p>
           <h1>{pageLabels.recovery}</h1>
+          <p className="recovery-lead">Socios y cobros que se pueden recuperar, por canal.</p>
         </div>
       </div>
       {current === null ? (

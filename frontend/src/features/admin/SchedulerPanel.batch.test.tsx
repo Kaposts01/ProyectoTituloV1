@@ -75,6 +75,19 @@ describe("13D: panel de procesos", () => {
     expect(within(webhookCard).getByText(/Solo automático/)).toBeTruthy();
   });
 
+  it("con muchos procesos sin novedades, se pliegan; los que fallaron quedan a la vista", async () => {
+    const extra = (id: string, status: string | null) => ({ ...JOBS[1], id, name: `Proceso ${id}`, last_run: status ? lastRun(status) : null });
+    mockBackend(() => JOBS);
+    const base = getMock.getMockImplementation()!;
+    getMock.mockImplementation(async (path: string) => path.endsWith("/scheduler/jobs") ? [JOBS[0], extra("a", "completed"), extra("b", "completed"), extra("c", null), extra("d", "completed"), extra("e", "failed")] : base(path));
+    render(<SchedulerPanel canSync canViewRuns canImportTch={false} batchPollMs={1} />);
+    const group = (await screen.findByText("Mantenimiento automático")).closest("details") as HTMLDetailsElement;
+    expect(group.open).toBe(false);
+    expect(group.querySelectorAll(".scheduler-job-card")).toHaveLength(4);
+    expect(group.contains(screen.getByText("Proceso e"))).toBe(false);
+    expect(group.contains(screen.getByText("Sincronización diaria de canales"))).toBe(false);
+  });
+
   it("13B: el estado por canal distingue «Atrasada · hace 4 d» de «Falló»", async () => {
     mockBackend(() => JOBS);
     render(<SchedulerPanel canSync canViewRuns canImportTch={false} batchPollMs={1} />);

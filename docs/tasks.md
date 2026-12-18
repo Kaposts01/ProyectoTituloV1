@@ -106,6 +106,7 @@ foreach ($id in $ids) { $c = git log master --oneline -1 -E --grep="$id([^0-9]|$
 | Línea continua: memoria de título | DOC-14, con capítulos por sprint | Desde S6 hasta la entrega | Continua | Formato de la universidad |
 | Línea de terceros (sin sprint) | Payku (10 tareas), Toku (8) y VirtualPOS con tarjetas (6) | Bloqueada; pedidos finales en S6 (TER-01) y corte al cierre de S7 (d154) | No bloquea la entrega | Soporte de Payku, Toku y VirtualPOS |
 | Línea transversal: ciclo de pruebas en sandbox | Desplegar, probar en sandbox, decidir y resumir con skill y agentes personales, según el [runbook](operations/sandbox-testing-and-decisions.md) | Vigente (DEC-27); las validaciones las ejecuta el orquestador en sandbox avisando (d104) | Continua | En producción siempre con el usuario |
+| **Cierre de la primera entrega (2026-12-18)** | Código integrado en `master`, documentación al día y sesión cerrada | Hecho; las mejoras siguientes quedan en §4.12 (HOR-05 a HOR-08) | Hecho | Ninguno |
 | Trabajo futuro: hosting | ENV-01, BCK-01 con PITR, SYNC-D-18, SYNC-O-12, RT-09, RT-15 | Diferido: la operación local documentada es el alcance de la entrega (d103, d155) | Fuera de la entrega | Hosting y presupuesto |
 
 ## 3. Sprints
@@ -720,6 +721,10 @@ Revisión visual del sandbox con Playwright: `scripts/sandbox/seed_billing_demo.
 | HOR-02 | Gobierno de datos personales | Diferida | Gobierno de atributos personales, retención y rectificación; conflictos entre fuentes. Sin sprint asignado. |
 | HOR-03 | Migrar las lecturas del frontend hacia el Core | Diferida | Deprecar gradualmente las proyecciones por canal sin romper contratos vigentes. Sin sprint asignado. |
 | HOR-04 | Analítica predictiva | Diferida | Evaluar solo con datos trazables y suficientes, en una fase posterior. |
+| HOR-05 | Benchmark del modelo ML de rechazos con etiquetas | Diferida (cierre del 2026-12-18) | Comparar el modelo contra un conjunto etiquetado por el equipo (motivos de pausa y de rechazo), con la métrica y el umbral escritos antes de medir. Solo sobre la vista seudónima `ml_export.rejection_events`; los archivos privados del modelo no salen del equipo. |
+| HOR-06 | Carga inicial (LCP) bajo 2,5 s | Diferida (cierre del 2026-12-18) | LCP p75 menor a 2,5 s en Dashboard, Socios y Suscripciones, medido igual antes y después. Retoma el PR #58 (PERF-03, hoy en conflicto) o lo reemplaza. |
+| HOR-07 | Prueba intermitente del foco | Diferida (cierre del 2026-12-18) | `virtualpos-charge-ux.integration.test.tsx` falló una vez en CI (PR #82) al comprobar el foco en el mismo instante; pasa con reintento. Esperar el foco con `waitFor` y correrla 20 veces seguidas sin fallos. |
+| HOR-08 | Prueba de las fichas de Payku y Toku | Diferida (cierre del 2026-12-18) | Las fichas de suscripción y cobro de Payku y Toku se revisaron con datos sintéticos, no con registros reales de cada canal. Abrir varias fichas reales por canal (solo lectura) y confirmar campos, estados y enlaces. |
 
 ### 4.13 Unificaciones realizadas
 
@@ -1053,7 +1058,7 @@ Origen: rama de traspaso de cabarca `codex/ml-traspaso-completo-20261207` (revis
 | ML-CAT-01 | Un catálogo por canal como fuente única; P1 solo agrega la categoría | Hecha (PR #65, en producción `d28d09d`) | La gravedad Toku sale del catálogo; capa Payku por estado de suscripción; `tests/test_ml_catalog_parity.py` falla si un código del catálogo no tiene regla P1 o al revés, o si la procedencia se desfasa. |
 | ML-PRIV-01 | Vista `ml_export.rejection_events` y rol `ml_export_reader` (migración `20261209_0086`) | Hecha; `20261209_0086` aplicada en `crm` el 09/12 con la clave cargada; rol aún `NOLOGIN` | [Diseño](integrations/ml-export-privacidad.md). El rol lee solo la vista (prueba con Postgres desechable). Aplicarla en `crm` requiere ficha y confirmación en el chat. |
 | ML-PRIV-02 | Lector del dataset por la vista (`app/ml/export_reader.py`, `scripts/ml/ml_export.py`) | Hecha (PR #65) | URL configurable (`ML_EXPORT_DATABASE_URL`); se niega a leer si el rol ve alguna tabla base o la clave. Reemplaza al extractor de la rama de traspaso (que leía tablas con host/puerto fijos y dejaba fuera Toku, Payku y TCH). |
-| ML-PRIV-03 | Glosa normalizada en la vista para el modelo de texto P1 (migración `20261209_0087`) | En rama `feat/ml-export-glosa`, sin aplicar | `reason_template` sin cifras ni correos y solo si la plantilla aparece en 10 clientes o más; `reason_suppressed` marca las ocultas. Medido en `crm`: 99,8 % de las glosas salen como 42 plantillas genéricas. |
+| ML-PRIV-03 | Glosa normalizada en la vista para el modelo de texto P1 (migración `20261209_0087`) | Hecha: aplicada en `crm` el 10/12 (PR #67, release `8de04fd`) | `reason_template` sin cifras ni correos y solo si la plantilla aparece en 10 clientes o más; `reason_suppressed` marca las ocultas. Medido en `crm`: 99,8 % de las glosas salen como 42 plantillas genéricas. |
 | ML-INT-01 | Migraciones de la rama de traspaso (0082–0085) reescritas como 0087+ sobre nuestra cadena | Pendiente | Cadena lineal desde `20261209_0087` (0088+); sin tocar migraciones históricas. |
 | ML-INT-02 | `scope_client_attributes` duplicado en la rama de traspaso | Pendiente | Usar la `20261118_0083` existente; borrar la copia. |
 | ML-INT-03 | Permisos `ml.*`: sembrarlos sin heredarlos a admin | Pendiente | Admin no recibe `ml.*` por `seed_permissions`; asignación explícita por rol, con prueba. |
@@ -1131,7 +1136,7 @@ Resumen; la lista priorizada y comentada vive en [Technical Debt](../knowledge/0
 - **Media (agregada el 2026-11-07):** sin cobertura medida en CI (MET-01); unos 100 literales de valores de proveedor de TCH sin constantes; tests que dependen del orden de ejecución (`test_sync_core_etl`); dominio `apiDetail` obsoleto en `frontend/src/i18n/es.ts`.
 - **Baja:** migraciones con números fuera de orden (`0053` tras `0055`, `0059` tras `0063`) y huecos (`0058`, `0067`, `0069`, `0070`); la cadena es lineal y válida y no se renombran. `compose.yaml` y el healthcheck de PostgreSQL con usuarios distintos; Context7 con configuraciones separadas para OpenCode y Claude.
 - **Documentación del proveedor:** no tomarla como verdad; medir en sandbox (la de VirtualPOS se equivocó en seis puntos).
-- Los puntos de «Horizonte» sin sprint están en el backlog (HOR-01 a HOR-04).
+- Los puntos de «Horizonte» sin sprint están en el backlog (HOR-01 a HOR-08).
 
 ## 7. Historial y retrospectivas
 

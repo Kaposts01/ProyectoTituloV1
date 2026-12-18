@@ -12,6 +12,9 @@ import { RunResourceStats } from "./RunResourceStats";
 import { SseLogEntry } from "./SseLogEntry";
 import { BatchBusyError, SYNC_JOB_ID, batchJobs, isManualJob, isReadOnlyJob, manualJobsInOrder, runJobsSequentially, type BatchStep } from "./jobBatch";
 
+/** Con más procesos sin novedades que estos, se muestran plegados. */
+const MAX_OPEN_JOBS = 3;
+
 type ChannelKey = "all" | "virtualpos" | "toku" | "payku" | "tch";
 type VpSubKey = "both" | "vp1" | "vp2";
 const CHANNEL_OPTS: Array<{ key: ChannelKey; label: string; channels: string[] | null }> = [
@@ -389,6 +392,54 @@ export function SchedulerPanel({ canSync, canViewRuns, canImportTch, batchPollMs
     );
   }
 
+  /** Un proceso en una fila: qué es y cuándo corre, última y próxima corrida, estado y acción. */
+  function jobRow(job: SchedulerJob) {
+    const badge = jobBadge(job);
+    const manual = isManualJob(job);
+    const isSync = job.id === SYNC_JOB_ID;
+    const last = job.last_run;
+    const lastAge = last?.finished_at ? ageText((nowMs - new Date(last.finished_at).getTime()) / 3_600_000) : null;
+    const live = job.status === "running" && isSync && globalPct !== null;
+    return (
+      <div key={job.id} className="scheduler-job-card" data-job={job.id}>
+        <div className="sjc-title">
+          <span className="sjc-name">{job.name}</span>
+          <span className="sjc-schedule">{cronLabel(job.cron)}</span>
+        </div>
+        <div className="sjc-meta">
+          {last ? <>
+            <span>Última: <span className="mono">{fmtDate(last.started_at)}</span>{lastAge ? ` (${lastAge})` : ""}</span>
+            <span>Duración: <span className="mono">{fmtDuration(last.started_at, last.finished_at)}</span></span>
+          </> : <span>Sin corridas registradas</span>}
+        </div>
+        <div className="sjc-meta"><span>Próxima: <span className="mono">{fmtDate(job.next_run)}</span></span></div>
+        <div className="sjc-state"><span className={`badge ${badge.cls}`}>{badge.text}</span>{live ? <span className="sjc-live-pct mono">{globalPct}%</span> : null}</div>
+        <div className="sjc-actions">
+          {isSync && selectedChannelKey === "tch" && canImportTch && !busy ? (
+            <>
+              <input ref={reportInputRef} type="file" accept=".xlsx" hidden onChange={importTchReport} />
+              <button className="save-button sjc-btn" disabled={triggering} onClick={() => reportInputRef.current?.click()}>{triggering ? "Importando…" : "Importar reporte"}</button>
+            </>
+          ) : canSync && manual ? (
+            <button className={`${isSync ? "save-button" : "secondary-button"} sjc-btn`} disabled={busy} aria-expanded={confirming === job.id} onClick={() => setConfirming(job.id)}>
+              {isSync ? (selectedChannelKey === "all" ? "Sincronizar todos los canales" : `Sincronizar ${CHANNEL_OPTS.find((o) => o.key === selectedChannelKey)?.label}`) : "Ejecutar"}
+            </button>
+          ) : !manual ? <span className="sjc-auto-note" title="Corre según su calendario">Solo automático</span> : null}
+          {job.status === "running" && isSync && job.active_run_id ? (
+            <button className="save-button sjc-btn sjc-btn-live" onClick={() => { setActiveRunId(job.active_run_id!); setTriggeredChannels(undefined); }}>Ver progreso en vivo</button>
+          ) : null}
+        </div>
+        {live ? <div className="sjc-progress-wrap"><div className="sjc-progress-fill" style={{ width: `${globalPct}%` }} /></div> : null}
+        {confirmBox(job.id, [job])}
+      </div>
+    );
+  }
+
+  // A la vista: la sincronización y todo lo que esté en curso o no haya terminado bien. El resto se agrupa si son muchos.
+  const needsAttention = (job: SchedulerJob) => job.id === SYNC_JOB_ID || job.kind === "sync" || job.status === "running" || (job.last_run !== null && job.last_run.status !== "completed");
+  const mainJobs = jobs.filter(needsAttention);
+  const quietJobs = jobs.filter((job) => !needsAttention(job));
+
   return (
     <section className="panel scheduler-panel">
       <h2>Programación y estado</h2>
@@ -458,56 +509,17 @@ export function SchedulerPanel({ canSync, canViewRuns, canImportTch, batchPollMs
         <p className="muted-copy">
           No hay jobs programados. Puede que el scheduler esté apagado en este ambiente: revise su configuración{canSync ? " o use el selector de Canal para sincronizar manualmente" : ""}.
         </p>
-      ) : jobs.map((job) => {
-        const badge = jobBadge(job);
-        const manual = isManualJob(job);
-        const isSync = job.id === SYNC_JOB_ID;
-        const last = job.last_run;
-        const lastAge = last?.finished_at ? ageText((nowMs - new Date(last.finished_at).getTime()) / 3_600_000) : null;
-        return (
-          <div key={job.id} className="scheduler-job-card" data-job={job.id}>
-            <div className="sjc-top">
-              <div className="sjc-title">
-                <span className="sjc-name">{job.name}</span>
-                <span className="sjc-kind">{job.kind === "sync" || isSync ? "Sincronización" : "Mantenimiento"}</span>
-              </div>
-              <div className="sjc-top-right">
-                <span className={`badge ${badge.cls}`}>{badge.text}</span>
-                {job.status === "running" && isSync && globalPct !== null ? <span className="sjc-live-pct">{globalPct}%</span> : null}
-              </div>
-            </div>
-            <div className="sjc-meta">
-              <span className="sjc-schedule">{cronLabel(job.cron)}</span>
-              <span className="sjc-next">Próx: <span className="mono">{fmtDate(job.next_run)}</span></span>
-              {last ? (
-                <>
-                  <span className="sjc-last">Última: <span className="mono">{fmtDate(last.started_at)}</span>{lastAge ? ` (${lastAge})` : ""}</span>
-                  <span className="sjc-dur">Duración: <span className="mono">{fmtDuration(last.started_at, last.finished_at)}</span></span>
-                </>
-              ) : <span className="sjc-last">Sin corridas registradas</span>}
-            </div>
-            {job.status === "running" && isSync && globalPct !== null ? (
-              <div className="sjc-progress-wrap"><div className="sjc-progress-fill" style={{ width: `${globalPct}%` }} /></div>
-            ) : null}
-            <div className="sjc-actions">
-              {isSync && selectedChannelKey === "tch" && canImportTch && !busy ? (
-                <>
-                  <input ref={reportInputRef} type="file" accept=".xlsx" hidden onChange={importTchReport} />
-                  <button className="save-button sjc-btn" disabled={triggering} onClick={() => reportInputRef.current?.click()}>{triggering ? "Importando…" : "Importar reporte"}</button>
-                </>
-              ) : canSync && manual ? (
-                <button className="save-button sjc-btn" disabled={busy} aria-expanded={confirming === job.id} onClick={() => setConfirming(job.id)}>
-                  {isSync ? (selectedChannelKey === "all" ? "Sincronizar todos los canales" : `Sincronizar ${CHANNEL_OPTS.find((o) => o.key === selectedChannelKey)?.label}`) : "Ejecutar"}
-                </button>
-              ) : !manual ? <span className="sjc-auto-note">Solo automático: corre según su calendario.</span> : null}
-              {job.status === "running" && isSync && job.active_run_id ? (
-                <button className="save-button sjc-btn sjc-btn-live" onClick={() => { setActiveRunId(job.active_run_id!); setTriggeredChannels(undefined); }}>Ver progreso en vivo</button>
-              ) : null}
-            </div>
-            {confirmBox(job.id, [job])}
-          </div>
-        );
-      })}
+      ) : (
+        <div className="scheduler-jobs">
+          {mainJobs.map(jobRow)}
+          {quietJobs.length > MAX_OPEN_JOBS ? (
+            <details className="scheduler-more-jobs">
+              <summary><span>Mantenimiento automático</span> <span className="member-count mono">{quietJobs.length}</span><span className="scheduler-more-hint">Sin fallas. Abre para ver horarios o ejecutar uno.</span></summary>
+              {quietJobs.map(jobRow)}
+            </details>
+          ) : quietJobs.map(jobRow)}
+        </div>
+      )}
       {activeRunId ? (
         <div className="sse-panel">
           <div className="sse-header">

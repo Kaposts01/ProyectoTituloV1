@@ -3,7 +3,9 @@ import { friendlyError, getJson } from "../../api";
 import { labelOr, tryLabel } from "../../i18n/label";
 import { text } from "../shared/utils";
 import { rutText } from "../shared/rut";
+import { day } from "../general/unifiedDisplay";
 import { clpOrDash } from "./format";
+import { LabelChip, RecoveryEmpty, RecoveryField, RecoveryFilters, RecoveryResults, RecoveryViews } from "./RecoveryLayout";
 import {
   CHANNEL_RECOVERY, EMPTY_CHANNEL_FILTERS, EMPTY_REASON_TEXT, channelListPath, visibleColumns,
   type ChannelFilters, type ChannelView, type ReadOnlyChannel, type RecoveryColumn,
@@ -36,7 +38,8 @@ function cell(row: Row, column: RecoveryColumn): { content: string; mono: boolea
     case "tchStatus": return { content: tryLabel("tchStatus", value) ?? labelOr("status", value, "—"), mono: false };
     case "recoverableReason": return { content: labelOr("recoverableReason", value, "—"), mono: false };
     case "rut": return { content: rutText(value), mono: true };
-    case "id": case "date": case "number":
+    case "date": return { content: day(text(value, "—")), mono: true };
+    case "id": case "number":
       return { content: typeof value === "number" ? value.toLocaleString("es-CL") : text(value, "—"), mono: true };
     default: return { content: text(value, "—"), mono: false };
   }
@@ -67,59 +70,52 @@ export function ChannelRecoveryPanel({ channel }: { channel: ReadOnlyChannel }) 
     }
   }
 
+  const activeCount = [view.dateLabels && filters.dateFrom, view.dateLabels && filters.dateTo, view.reasonFilter && filters.reason].filter(Boolean).length;
   const shown = applied?.view ?? view;
   const columns = visibleColumns(shown, page?.pii_included);
   const emptyText = page?.empty_reason ? EMPTY_REASON_TEXT[page.empty_reason] ?? "Sin registros." : "Sin registros para los filtros seleccionados.";
 
   return (
     <section aria-label={`Recuperador ${config.label}`}>
-      {config.coverageWarning ? <p className="muted-copy" role="note"><strong>{config.coverageWarning}</strong></p> : null}
-      <p className="muted-copy">{config.notice}</p>
-      <div className="recovery-tabs" role="tablist" aria-label={`Vistas de ${config.label}`}>
-        {config.views.map((item) => (
-          <button key={item.id} role="tab" aria-selected={view.id === item.id} className={view.id === item.id ? "active" : ""}
-            onClick={() => { setView(item); setPage(null); setApplied(null); setError(null); }}>
-            {item.label}
-          </button>
-        ))}
-      </div>
-      <div className="recovery-controls">
-        {view.dateLabels ? <>
-          <label>{view.dateLabels.from}<input type="date" value={filters.dateFrom} onChange={(event) => setFilter("dateFrom", event.target.value)} /></label>
-          <label>{view.dateLabels.to}<input type="date" value={filters.dateTo} onChange={(event) => setFilter("dateTo", event.target.value)} /></label>
-        </> : null}
-        {view.reasonFilter ? (
-          <label>Motivo
-            <select value={filters.reason} onChange={(event) => setFilter("reason", event.target.value)}>
-              <option value="">Todos los motivos</option>
-              {REASONS.map((reason) => <option key={reason.value} value={reason.value}>{reason.label}</option>)}
-            </select>
-          </label>
-        ) : null}
-        <button className="primary-button" onClick={() => void load(0)} disabled={loading}>{loading ? "Cargando..." : "Buscar"}</button>
-      </div>
-      {error ? <p className="error-message">{error}</p> : null}
-      {page && applied ? <>
-        <section className="panel recovery-table"><div className="table-wrap"><table>
-          <thead><tr>{columns.map((column) => <th key={column.key}>{column.header}</th>)}</tr></thead>
-          <tbody>
-            {page.items.map((row, index) => (
-              <tr key={`${String(row.charge_id ?? row.subscription_id ?? "")}-${index}`}>
-                {columns.map((column) => {
-                  const { content, mono } = cell(row, column);
-                  return <td key={column.key} className={mono ? "mono" : undefined} data-raw-text={column.kind === "reason" ? true : undefined}>{content}</td>;
-                })}
-              </tr>
-            ))}
-            {page.items.length === 0 ? <tr><td colSpan={columns.length}>{emptyText}</td></tr> : null}
-          </tbody>
-        </table></div></section>
-        <div className="recovery-pagination">
-          <button className="secondary-button" disabled={page.offset === 0 || loading} onClick={() => void load(Math.max(0, page.offset - PAGE_SIZE), applied)}>Anterior</button>
-          <span className="mono">{page.total ? `${page.offset + 1}-${Math.min(page.offset + page.limit, page.total)} de ${page.total.toLocaleString("es-CL")}` : "0 registros"}</span>
-          <button className="secondary-button" disabled={page.offset + page.limit >= page.total || loading} onClick={() => void load(page.offset + page.limit, applied)}>Siguiente</button>
-        </div>
-      </> : !loading ? <p className="muted-copy">Elige los filtros (opcionales) y pulsa «Buscar» para ver los registros de {shown.label.toLowerCase()}.</p> : null}
+      <section className="panel recovery-search" aria-label="Búsqueda">
+        <RecoveryViews label={`Vistas de ${config.label}`} options={config.views} value={view.id}
+          onChange={(id) => { setView(config.views.find((item) => item.id === id) ?? config.views[0]); setPage(null); setApplied(null); setError(null); }} hint={config.notice} />
+        {config.coverageWarning ? <p className="recovery-warning" role="note"><strong>{config.coverageWarning}</strong></p> : null}
+        <RecoveryFilters loading={loading} onSearch={() => void load(0)} activeCount={activeCount} onClear={() => setFilters(EMPTY_CHANNEL_FILTERS)}>
+          {view.dateLabels ? <>
+            <RecoveryField label={view.dateLabels.from}><input type="date" value={filters.dateFrom} onChange={(event) => setFilter("dateFrom", event.target.value)} /></RecoveryField>
+            <RecoveryField label={view.dateLabels.to}><input type="date" value={filters.dateTo} onChange={(event) => setFilter("dateTo", event.target.value)} /></RecoveryField>
+          </> : null}
+          {view.reasonFilter ? (
+            <RecoveryField label="Motivo">
+              <select value={filters.reason} onChange={(event) => setFilter("reason", event.target.value)}>
+                <option value="">Todos los motivos</option>
+                {REASONS.map((reason) => <option key={reason.value} value={reason.value}>{reason.label}</option>)}
+              </select>
+            </RecoveryField>
+          ) : null}
+        </RecoveryFilters>
+      </section>
+      {error ? <p className="error-message" role="alert">{error}</p> : null}
+      {page && applied ? (
+        <RecoveryResults label={shown.label} total={page.total} offset={page.offset} limit={page.limit} shown={page.items.length} loading={loading} onOffset={(next) => void load(next, applied)}>
+          {page.items.length === 0 ? <RecoveryEmpty heading="Sin registros">{emptyText}</RecoveryEmpty> : <div className="table-wrap"><table>
+            <thead><tr>{columns.map((column) => <th key={column.key} className={column.kind === "money" || column.kind === "number" ? "num" : undefined}>{column.header}</th>)}</tr></thead>
+            <tbody>
+              {page.items.map((row, index) => (
+                <tr key={`${String(row.charge_id ?? row.subscription_id ?? "")}-${index}`}>
+                  {columns.map((column) => {
+                    const { content, mono } = cell(row, column);
+                    const numeric = column.kind === "money" || column.kind === "number";
+                    return <td key={column.key} className={mono ? `mono${numeric ? " num" : ""}` : undefined} data-raw-text={column.kind === "reason" ? true : undefined}>
+                      {column.kind === "status" || column.kind === "tchStatus" ? <LabelChip label={content} /> : content}</td>;
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table></div>}
+        </RecoveryResults>
+      ) : !loading && !error ? <RecoveryEmpty heading="Aún no hay una búsqueda">Agrega filtros si los necesitas y pulsa «Buscar» para ver los registros de {shown.label.toLowerCase()}.</RecoveryEmpty> : null}
     </section>
   );
 }
