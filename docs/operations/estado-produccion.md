@@ -59,7 +59,7 @@ En este orden, cada uno en su propia ventana de PowerShell:
 |---|---|---|
 | PR #58 (`perf/web-vitals`) | Core Web Vitals del frontend (PERF-03) | En conflicto con `master`; se retoma con HOR-06 (LCP bajo 2,5 s) |
 | `codex/ml-traspaso-completo-20261207` | Rama de traspaso del modelo ML del socio | En GitHub; el worktree `crm-wt-ml-benchmark` guarda archivos privados del modelo en `.local` (no se comparten ni se borran sin el usuario) |
-| d289 | Quitar la base `crm_qa_socio` y el rol `ml_qa_lector` (vence el 20/12) | Espera la decisión del usuario |
+| d289 (a) | Etiquetar con el equipo para el benchmark ML (HOR-05) | La copia `crm_qa_socio` y el rol `ml_qa_lector` (vence el 20/12) siguen activos; quitarlos o renovarlos lo decide el usuario |
 | USR-12 | Rotar `AUTH_JWT_SECRET` | Acción del usuario |
 
 ## Trampas conocidas
