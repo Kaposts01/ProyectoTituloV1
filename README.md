@@ -10,6 +10,10 @@ CRM interno para consultar y operar datos de suscripciones, clientes y cobros. V
 - TCH: canal de débito bancario con 28.982 clientes, 29.295 suscripciones y 255.914 transacciones cargadas desde reportes Excel históricos (2017–2026). Solo lectura; sin sincronizacion contra proveedor externo.
 - Dashboard: consulta entidades canónicas consolidadas en la base `crm`, materializadas desde `source_records` (staging) de cada canal. El origen y los payloads saneados se conservan para trazabilidad. Las vistas consolidadas de Clientes y Suscripciones incluyen filtros por campos y paginación.
 
+## Producción y cierre de la primera entrega
+
+La primera entrega se cerró el 2026-12-18. Cómo levantar producción tras un reinicio (incluido el acceso por Tailscale), cómo publicar un cambio y qué quedó abierto: `docs/operations/estado-produccion.md`. Las mejoras futuras están en `docs/tasks.md` §4.12.
+
 ## Inicio local
 
 1. Activa el entorno: `.\.venv\Scripts\Activate.ps1`.
