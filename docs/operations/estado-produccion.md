@@ -1,59 +1,66 @@
-# Estado de producción y cómo retomar (actualizado el 2026-11-16)
+# Estado de producción y cómo retomar (actualizado el 2026-12-18)
 
 Documento operativo para retomar el trabajo. La fuente de verdad del plan sigue siendo `docs/tasks.md`; esta página
-resume cómo está corriendo producción hoy y qué trampas conocidas hay. Sin secretos: solo nombres de variables.
+resume cómo corre producción hoy y qué trampas conocidas hay. Sin secretos: solo nombres de variables.
+
+## Cierre de la primera entrega (2026-12-18)
+
+La primera parte del CRM quedó entregada. La sesión de trabajo se cerró con todo el código en `master` y el plan al
+día; las mejoras futuras están en `docs/tasks.md` §4.12 (HOR-05 a HOR-08). Últimas entregas: ficha del socio con
+teléfono y correo (PR #84 y #85), estado secundario visible en Suscripciones, Recuperador con la misma disposición en
+los cuatro canales y procesos programados en filas compactas.
 
 ## Servicios
 
 | Servicio | Puerto | Cómo corre | Base |
 |---|---|---|---|
-| Backend de producción | 8000 | Ventana «CRM prod backend 8000»: `.\.venv\Scripts\uvicorn.exe app.main:app --host 127.0.0.1 --port 8000 --reload` desde el checkout principal (`master`) | `crm` |
-| Frontend de producción | 5173 | Vite (proxy `/api` al 8000) | — |
-| Backend sandbox | 8001 | Ventana «CRM sandbox backend 8001»: `scripts\run_sandbox_backend.ps1` (`APP_ENV=sandbox`) | `crm_sandbox` |
+| Backend de producción | 8000 | `.\.venv\Scripts\uvicorn.exe app.main:app --host 127.0.0.1 --port 8000 --reload` desde el checkout principal (`master`) | `crm` |
+| Frontend de producción | 5173 | Build estático servido con `vite preview` (proxy `/api` al 8000); ver «Levantar tras un reinicio» | — |
+| Backend sandbox | 8001 | `scripts\run_sandbox_backend.ps1` (`APP_ENV=sandbox`) | `crm_sandbox` |
 | Frontend sandbox | 5174 | Vite (proxy `/api` al 8001) | — |
 | PostgreSQL | 5433 | `crm_projectotitulo-postgres-1` (`compose.yaml`), publicado **solo** en `127.0.0.1` y `[::1]` (d221) | `crm`, `crm_sandbox`, `crm_test` |
 
-`PRODUCTION_APP_URL` es `http://localhost:5173`; no hay URL pública.
+`PRODUCTION_APP_URL` es `http://localhost:5173`. Desde otros equipos de la red privada de Tailscale el CRM se abre en
+`https://pc-home.tailc30199.ts.net` (Tailscale Serve reenvía al 5173). No hay URL pública.
 
-## Estado tras OPS-11 (2026-11-14)
+## Levantar tras un reinicio
 
-- Base `crm` y `crm_sandbox` en la revisión `20261114_0080` desde el 16/11 (login seguro, PR #47); respaldo previo
-  `crm_20261115_2357.dump`. Antes de eso, en OPS-11: `crm_20261114_1250.dump` (antes de la ventana) y
-  `crm_20261114_1501.dump` (después del paso 8), en `C:\Users\Usuario\Proyectos\01-Trabajo\CRM_projectoTitulo-respaldos`.
-- `AUTH_JWT_SECRET` rotado el 14/11. Variables nuevas en el `.env`: `TOKU_REPORT_HASH_PEPPER` y
-  `VP_REPORT_HASH_PEPPER` (respaldadas por el usuario en su gestor; cambiarlas invalida los hashes guardados),
-  `ALERT_*` con `ALERTS_ENABLED=true`, `SYNC_CORE_ETL_ENABLED=true` (d215) y las `GOOGLE_OAUTH_*` (CRM-16B; el código
-  aún no las lee y `GOOGLE_OAUTH_ENABLED=false`).
-- Hecho: pasos 0 a 3, 5 a 12 y d220 (dependencias). OPS-11 cerrada. Detalle y conteos en `ops-11-guion.md`,
-  «Resultado de la ventana». «Datos incompletos» quedó en 441 / 728 (las 728 son 421 de TCH, que esperan d223, y 307
-  de Payku en estado `delete` sin fecha de baja en la fuente).
-- **No hecho: paso 4 (recarga completa de TCH) y d211.** El ensayo no cuadró por la clave de deduplicación de
-  `scripts/etl_tch.py` (historial y CARGOS con cuotas distintas). Ficha d223 (aprobada «a»: conciliar solo los meses
-  con CARGOS). TCH queda con datos hasta 2026-09; octubre 2026 entra con esa recarga.
+En este orden, cada uno en su propia ventana de PowerShell:
 
-## Siguiente paso (pendiente)
+1. Docker Desktop abierto y la base arriba: `docker compose up -d postgres` desde el checkout principal.
+2. Backend: el comando de la tabla, desde el checkout principal. Comprobar `http://127.0.0.1:8000/health` (200).
+3. Frontend, desde `frontend`:
 
-Orden decidido en d232 = b: primero d223 (TCH) y, al final, el traslado del CRM y de `CRM_reportes` a `01-Trabajo`.
+   ```powershell
+   npm run build
+   $env:VITE_ALLOWED_HOSTS = 'pc-home.tailc30199.ts.net'; npx vite preview --port 5173 --strictPort
+   ```
 
-1. Fix de d223 en la rama `fix/tch-dedupe-d223`, sin tocar producción. En `scripts/etl_tch.py`, `_dedupe_key` pasa a
-   `ficha|periodo`, y `reconcile()` y `file_reconciliation` concilian solo los meses con CARGOS. Se agrega una prueba con
-   cuotas distintas. PR y merge con el permiso del usuario.
-2. Ventana de TCH (tarea OPS-11B), en un horario acordado con el usuario:
-   - avisar al usuario y pedir el turno pesado al Orquestador antes del ensayo, que tarda unos 55 min;
-   - respaldo, ensayo, recarga completa (incluye octubre de 2026), d211 y ETL Core de TCH;
-   - se espera que «Datos incompletos» baje en unas 433 altas y 421 bajas.
+   Sin `VITE_ALLOWED_HOSTS`, Vite responde «Blocked request» a quien entra por Tailscale; localhost sigue funcionando.
+4. Tailscale: la aplicación abierta y conectada. Revisar `tailscale serve status`: si dice «No serve config» (pasó el
+   18/12 tras reiniciarse Tailscale), volver a publicar el 5173 solo dentro de la red privada, sin Funnel:
 
-## Ramas y trabajo abierto
+   ```powershell
+   tailscale serve --bg --https=443 http://127.0.0.1:5173
+   ```
 
-| Rama / ficha | Qué es | Condición |
+## Publicar un cambio
+
+1. PR de la rama a `main`, CI en verde, merge; luego PR `main` → `master` («Release: …»), CI en verde, merge.
+2. Antes de actualizar el checkout principal, comprobar que no hay corridas abiertas (`sync_runs` y `etl_runs` sin
+   `running`): `--reload` reinicia el 8000 y una sincronización en curso quedaría marcada como fallida.
+3. En el checkout principal: `git fetch` y `git merge --ff-only origin/master`; con migraciones, detener el 8000 antes.
+4. `npm run build` en `frontend`, detener el 5173 y volver a levantarlo con el comando de arriba.
+5. Verificar que localhost y la dirección de Tailscale sirven el mismo `assets/index-*.js` y que `/health` da 200.
+
+## Trabajo abierto al cierre
+
+| PR / ficha | Qué es | Condición |
 |---|---|---|
-| PK-09 (d213 b) | Prueba de 1 CLP en Payku productivo; el código ya está en `master` (PR #46) | Confirmación del usuario en el chat antes de cada escritura; después cargar el ID en `PAYKU_KPI_EXCLUDED_IDS` y reiniciar el 8000 |
-| CRM-16B (d218 b) | Login con Google, solo `@techo.org` | Sin empezar; rama prevista `feat/google-oauth-16b` |
-| d221 (resto) | `/docs` apagado en producción y cabeceras de seguridad | Pendiente (el Postgres local ya está hecho) |
-| d217 | `.wslconfig` con 8 GB para Docker | El usuario corre `Downloads\limitar_memoria_docker.ps1`; reinicia Docker y baja también vpbase |
-| Frontend | vite 8.2.4 y source-map-js 1.2.2 (solo desarrollo) | PR pendiente |
-| Estados de cobro (EST-01) | Unificar los nombres de estado entre canales en el filtro de cobros | Ficha d224, esperando al usuario |
-| PK-07 | 307 suscripciones de Payku en estado `delete` sin fecha de baja (parte de las 728 «bajas sin fecha») | Solo lectura hasta proponer; una regla nueva de fecha va como ficha |
+| PR #58 (`perf/web-vitals`) | Core Web Vitals del frontend (PERF-03) | En conflicto con `master`; se retoma con HOR-06 (LCP bajo 2,5 s) |
+| `codex/ml-traspaso-completo-20261207` | Rama de traspaso del modelo ML del socio | En GitHub; el worktree `crm-wt-ml-benchmark` guarda archivos privados del modelo en `.local` (no se comparten ni se borran sin el usuario) |
+| d289 | Quitar la base `crm_qa_socio` y el rol `ml_qa_lector` (vence el 20/12) | Espera la decisión del usuario |
+| USR-12 | Rotar `AUTH_JWT_SECRET` | Acción del usuario |
 
 ## Trampas conocidas
 

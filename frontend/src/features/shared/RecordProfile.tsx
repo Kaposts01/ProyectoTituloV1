@@ -7,9 +7,13 @@ export type ChipTone = "ok" | "off" | "none";
 
 /** Color de un estado del proveedor; lo que no se reconoce queda neutro. */
 export function statusTone(value: unknown): ChipTone {
-  const text = typeof value === "string" ? tryLabel("status", value) ?? "" : "";
-  if (/^(Activ|Pagad|Cobrad|Exitos)/.test(text)) return "ok";
-  if (/^(Impag|Fallid|Rechazad|Con error)/.test(text)) return "off";
+  return labelTone(typeof value === "string" ? tryLabel("status", value) ?? "" : "");
+}
+
+/** Color según el rótulo ya traducido. */
+export function labelTone(text: string): ChipTone {
+  if (/^(Activ|Vigente|Pagad|Aceptad|Cobrad|Exitos)/.test(text)) return "ok";
+  if (/^(Impag|Fallid|Rechazad|No cobrad|Con error)/.test(text)) return "off";
   return "none";
 }
 

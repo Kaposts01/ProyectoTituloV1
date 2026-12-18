@@ -13,6 +13,7 @@ Follow [AGENTS.md](AGENTS.md) for operational rules.
 ### Architecture and current state
 
 - [PROJECT_STATE.md](docs/memory/PROJECT_STATE.md) records the current operational context.
+- [Production state](docs/operations/estado-produccion.md) explains how to restart production after a reboot (including Tailscale) and how to publish a change. The first delivery closed on 2026-12-18.
 - [Plan and status](docs/tasks.md) is the single source of truth for the plan, sprints, backlog, and task status ([Current sprint](docs/memory/CURRENT_SPRINT.md) and [Roadmap](docs/product/roadmap.md) are only pointers to it).
 - [Architecture](docs/architecture/) describes the current documented architecture.
 

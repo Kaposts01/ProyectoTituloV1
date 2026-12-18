@@ -102,7 +102,7 @@ describe("RecoveryTable", () => {
     expect(within(row).getByText("Fondos insuficientes")).toBeTruthy();
     // Excepción documentada: el motivo del proveedor va crudo y marcado.
     expect(within(row).getByText("Fondos insuficientes").closest("[data-raw-text]")).not.toBeNull();
-    expect(within(row).getAllByText("2026-02-03").length).toBe(2);
+    expect(within(row).getAllByText("03-02-2026").length).toBe(2);
     // La cuenta se ve con el nombre del canal, no con el identificador.
     expect(within(row).getByText("VirtualPOS 1")).toBeTruthy();
     expect(within(row).queryByText("virtualpos1")).toBeNull();
