@@ -1,6 +1,6 @@
 # Exportación ML de rechazos con privacidad (ML-PRIV-01 a ML-PRIV-03)
 
-2026-12-09. `20261209_0086` está aplicada en `crm` (release `d28d09d`, con la clave HMAC cargada; el rol sigue `NOLOGIN`). `20261209_0087` (glosa normalizada, ML-PRIV-03) va en la rama `feat/ml-export-glosa` y se aplica en `crm` solo con confirmación en el chat.
+2026-12-09. `20261209_0086` está aplicada en `crm` (release `d28d09d`, con la clave HMAC cargada; el rol sigue `NOLOGIN`). `20261209_0087` (glosa normalizada, ML-PRIV-03) está aplicada en `crm` desde el 10/12 (release `8de04fd`, respaldo previo `crm_20261210_0809.dump`).
 
 ## Idea
 
@@ -62,7 +62,7 @@ Medición en `crm` del 09/12, solo lectura y solo conteos: de 94.761 rechazos co
 
 ## Pasos para usarla de verdad (cada uno con ficha)
 
-1. Respaldo de `crm` y `alembic upgrade head` (`20261209_0086` hecho el 09/12; `20261209_0087` pendiente).
+1. Respaldo de `crm` y `alembic upgrade head` (`20261209_0086` hecho el 09/12; `20261209_0087` hecho el 10/12).
 2. Cargar la clave con `set-key` (hecho el 09/12).
 3. Dar `LOGIN` y contraseña al rol `ml_export_reader` (manual).
 4. Exportar a una carpeta fuera del repositorio y entrenar fuera del CRM (d279).
