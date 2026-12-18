@@ -37,8 +37,12 @@ En este orden, cada uno en su propia ventana de PowerShell:
    ```
 
    Sin `VITE_ALLOWED_HOSTS`, Vite responde «Blocked request» a quien entra por Tailscale; localhost sigue funcionando.
-4. Tailscale: la aplicación abierta y conectada. Serve conserva su configuración entre reinicios; si la dirección de
-   Tailscale no responde, revisar con `tailscale serve status` que siga apuntando a `http://127.0.0.1:5173`.
+4. Tailscale: la aplicación abierta y conectada. Revisar `tailscale serve status`: si dice «No serve config» (pasó el
+   18/12 tras reiniciarse Tailscale), volver a publicar el 5173 solo dentro de la red privada, sin Funnel:
+
+   ```powershell
+   tailscale serve --bg --https=443 http://127.0.0.1:5173
+   ```
 
 ## Publicar un cambio
 
